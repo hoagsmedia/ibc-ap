@@ -29,7 +29,7 @@ export const profileSchema = z.object({
 		.transform((val) => (val?.trim() === "" ? null : val?.trim()))
 });
 
-//update password schema
+/** Passwords are kept exactly as typed: sign-in does not trim, so trimming here would lock people out. */
 export const updatePasswordSchema = z
 	.object({
 		currentPassword: z
@@ -38,21 +38,18 @@ export const updatePasswordSchema = z
 			.max(
 				PASSWORD_MAX_LENGTH,
 				`Current password must be at most ${PASSWORD_MAX_LENGTH} characters`
-			)
-			.trim(),
+			),
 		confirmPassword: z
 			.string()
 			.min(6, "Confirm password must be at least 6 characters")
 			.max(
 				PASSWORD_MAX_LENGTH,
 				`Confirm password must be at most ${PASSWORD_MAX_LENGTH} characters`
-			)
-			.trim(),
+			),
 		newPassword: z
 			.string()
 			.min(6, "New password must be at least 6 characters")
 			.max(PASSWORD_MAX_LENGTH, `New password must be at most ${PASSWORD_MAX_LENGTH} characters`)
-			.trim()
 	})
 	.refine((data) => data.newPassword === data.confirmPassword, {
 		message: "New password and confirm password must match",
