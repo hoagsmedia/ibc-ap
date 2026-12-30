@@ -37,6 +37,7 @@ and cache configuration.
 ## More
 
 - [AGENTS.md](AGENTS.md) — notes for AI assistants, including the Svelte MCP setup.
+- [docs/features.md](docs/features.md) — what the site does, by role, and what is not finished yet.
 - [docs/profile-reconciliation.md](docs/profile-reconciliation.md) — offline, read-only profile
   reconciliation dry run.
 

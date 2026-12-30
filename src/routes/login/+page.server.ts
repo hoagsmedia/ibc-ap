@@ -3,6 +3,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import { eq, or } from "drizzle-orm";
 import * as auth from "$lib/server/auth";
 import { canAccessPlatform } from "$lib/server/account-access";
+import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
 import { db } from "$lib/server/db";
 import * as table from "$lib/server/db/schema";
 import type { Actions, PageServerLoad } from "./$types";
@@ -37,7 +38,9 @@ export const actions: Actions = {
 			});
 		}
 		if (!validatePassword(password)) {
-			return fail(400, { message: "Invalid password (min 6, max 255 characters)" });
+			return fail(400, {
+				message: `Invalid password (min 6, max ${PASSWORD_MAX_LENGTH} characters)`
+			});
 		}
 
 		const results = await db
@@ -97,5 +100,7 @@ function validateEmailOrUsername(input: unknown): input is string {
 }
 
 function validatePassword(password: unknown): password is string {
-	return typeof password === "string" && password.length >= 6 && password.length <= 24;
+	return (
+		typeof password === "string" && password.length >= 6 && password.length <= PASSWORD_MAX_LENGTH
+	);
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
 	import { enhance } from "$app/forms";
 	import type { PageData, ActionData } from "./$types";
 	import { Eye, EyeOff, Loader2 } from "@lucide/svelte";
@@ -69,7 +70,7 @@
 								autocomplete="new-password"
 								required
 								minlength="6"
-								maxlength="24"
+								maxlength={PASSWORD_MAX_LENGTH}
 								class="border-input bg-input text-foreground focus:border-ring focus:ring-ring block w-full rounded-md border px-3 py-2 pr-10 focus:outline-none sm:text-sm"
 							/>
 							<button
@@ -99,7 +100,7 @@
 								autocomplete="new-password"
 								required
 								minlength="6"
-								maxlength="24"
+								maxlength={PASSWORD_MAX_LENGTH}
 								class="border-input bg-input text-foreground focus:border-ring focus:ring-ring block w-full rounded-md border px-3 py-2 focus:outline-none sm:text-sm"
 							/>
 						</div>

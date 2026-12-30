@@ -2,6 +2,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
 import { hash } from "argon2";
 import { z } from "zod";
+import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
 import { invalidateAllSessionsForUser } from "$lib/server/auth";
 import { db } from "$lib/server/db";
 import * as table from "$lib/server/db/schema";
@@ -10,8 +11,11 @@ import type { Actions, PageServerLoad } from "./$types";
 
 const resetSchema = z
 	.object({
-		password: z.string().min(6, "At least 6 characters").max(24, "At most 24 characters"),
-		confirmPassword: z.string().min(6).max(24)
+		password: z
+			.string()
+			.min(6, "At least 6 characters")
+			.max(PASSWORD_MAX_LENGTH, `At most ${PASSWORD_MAX_LENGTH} characters`),
+		confirmPassword: z.string().min(6).max(PASSWORD_MAX_LENGTH)
 	})
 	.refine((d) => d.password === d.confirmPassword, {
 		message: "Passwords must match",

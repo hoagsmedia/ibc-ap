@@ -1,6 +1,7 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { hash } from "argon2";
 import { z } from "zod";
+import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
 import {
 	completeMemberRolloutActivation,
 	validateMemberRolloutToken
@@ -9,8 +10,11 @@ import type { Actions, PageServerLoad } from "./$types";
 
 const activateSchema = z
 	.object({
-		password: z.string().min(8, "At least 8 characters").max(24, "At most 24 characters"),
-		confirmPassword: z.string().min(8).max(24)
+		password: z
+			.string()
+			.min(8, "At least 8 characters")
+			.max(PASSWORD_MAX_LENGTH, `At most ${PASSWORD_MAX_LENGTH} characters`),
+		confirmPassword: z.string().min(8).max(PASSWORD_MAX_LENGTH)
 	})
 	.refine((d) => d.password === d.confirmPassword, {
 		message: "Passwords must match",

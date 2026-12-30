@@ -3,6 +3,7 @@ import { validateInvitationToken, markInvitationTokenAsUsed } from "$lib/server/
 import { getUniqueUsernameForNewUser } from "$lib/server/username";
 import { error, redirect, fail } from "@sveltejs/kit";
 import { hash } from "argon2";
+import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
 import { db } from "$lib/server/db";
 import * as table from "$lib/server/db/schema";
 import { eq } from "drizzle-orm";
@@ -73,6 +74,12 @@ export const actions: Actions = {
 
 		if (!password || password.length < 8) {
 			return fail(400, { message: "Password must be at least 8 characters long" });
+		}
+
+		if (password.length > PASSWORD_MAX_LENGTH) {
+			return fail(400, {
+				message: `Password must be at most ${PASSWORD_MAX_LENGTH} characters long`
+			});
 		}
 
 		if (password !== confirmPassword) {
