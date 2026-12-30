@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Calendar, BookOpen, Newspaper, Quote, GamepadIcon, Users } from "@lucide/svelte/icons";
+	import { Calendar, BookOpen, Newspaper, Quote, GamepadIcon } from "@lucide/svelte/icons";
 	import * as Card from "$lib/components/ui/card";
 	import { Button } from "$lib/components/ui/button";
 	import { Badge } from "$lib/components/ui/badge";
@@ -224,32 +224,6 @@
 						<Button onclick={resetGame} variant="ghost">Reset Game</Button>
 					</div>
 				{/if}
-			</Card.Content>
-		</Card.Root>
-
-		<!-- Member Spotlight -->
-		<Card.Root class="col-span-full">
-			<Card.Header>
-				<Card.Title class="flex items-center gap-2">
-					<Users class="size-5" />
-					Did You Know?
-				</Card.Title>
-			</Card.Header>
-			<Card.Content>
-				<div class="grid gap-4 md:grid-cols-3">
-					<div class="space-y-2 text-center">
-						<div class="text-primary text-3xl font-bold">436</div>
-						<p class="text-muted-foreground text-sm">Total Members</p>
-					</div>
-					<div class="space-y-2 text-center">
-						<div class="text-primary text-3xl font-bold">1,247</div>
-						<p class="text-muted-foreground text-sm">Beers Reviewed</p>
-					</div>
-					<div class="space-y-2 text-center">
-						<div class="text-primary text-3xl font-bold">89</div>
-						<p class="text-muted-foreground text-sm">Different Styles</p>
-					</div>
-				</div>
 			</Card.Content>
 		</Card.Root>
 	</div>

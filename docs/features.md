@@ -92,9 +92,3 @@ Non-admins also need an active website account (`account_active`) to sign in.
   the database. See `DEPLOYMENT.md`.
 - Email through Resend, image storage through UploadThing, and hosting and analytics on Vercel.
 - An offline [profile reconciliation dry run](profile-reconciliation.md).
-
-## Visible but not working yet
-
-- **Search box in the member area header**: disabled, marked "Search coming soon".
-- **Notifications bell in the member area header**: does nothing when clicked.
-- **"Did You Know?" figures on `/fun`**: fixed numbers in the page, not club data.

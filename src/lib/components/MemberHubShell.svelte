@@ -17,7 +17,6 @@
 	import Search from "@lucide/svelte/icons/search";
 	import Sun from "@lucide/svelte/icons/sun";
 	import Moon from "@lucide/svelte/icons/moon";
-	import Bell from "@lucide/svelte/icons/bell";
 	import LayoutDashboard from "@lucide/svelte/icons/layout-dashboard";
 	import Users from "@lucide/svelte/icons/users";
 	import Calendar from "@lucide/svelte/icons/calendar";
@@ -352,20 +351,26 @@
 			<div class="flex min-w-0 flex-1 items-center gap-3">
 				<h1 class="text-foreground truncate text-sm font-semibold md:text-base">{headerTitle}</h1>
 				<div class="ml-auto flex items-center gap-1.5 md:gap-2">
-					<div class="relative hidden w-full max-w-[min(100%,18rem)] md:block">
-						<Search
-							class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-							aria-hidden="true"
-						/>
-						<Input
-							type="search"
-							placeholder="Search members, events…"
-							class="border-border/60 bg-muted/30 focus-visible:ring-primary/40 h-9 pl-9 text-sm shadow-none"
-							aria-label="Search"
-							disabled
-							title="Search coming soon"
-						/>
-					</div>
+					{#if canAccessExclusiveFeatures}
+						<form
+							action="/dashboard/members"
+							role="search"
+							class="relative hidden w-full max-w-[min(100%,18rem)] md:block"
+						>
+							<Search
+								class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
+								aria-hidden="true"
+							/>
+							<Input
+								type="search"
+								name="search"
+								required
+								placeholder="Search members…"
+								class="border-border/60 bg-muted/30 focus-visible:ring-primary/40 h-9 pl-9 text-sm shadow-none"
+								aria-label="Search members"
+							/>
+						</form>
+					{/if}
 					<Button
 						variant="ghost"
 						size="icon"
@@ -379,14 +384,6 @@
 						<Moon
 							class="absolute size-[1.1rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"
 						/>
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon"
-						class="text-muted-foreground hover:text-foreground hover:bg-muted/50 size-9"
-						aria-label="Notifications"
-					>
-						<Bell class="size-[1.1rem]" />
 					</Button>
 					{#if user}
 						<DropdownMenu.Root>

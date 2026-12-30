@@ -6,13 +6,8 @@ const fallbackOnThisDay = {
 	text: "Today’s beer history is taking a quick break. Check back later for another story."
 };
 
-export const load: PageLoad = async ({ fetch, setHeaders }) => {
+export const load: PageLoad = async ({ fetch }) => {
 	const response = await fetch("/api/on-this-day");
-
-	setHeaders({
-		age: response.headers.get("age") || "0",
-		"cache-control": "public, max-age=86400"
-	});
 
 	let onThisDay = fallbackOnThisDay;
 	if (response.ok) {

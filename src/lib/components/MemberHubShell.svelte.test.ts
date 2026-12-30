@@ -55,3 +55,21 @@ describe("member hub sidebar contact link", () => {
 		expect(contactLink()).toBeNull();
 	});
 });
+
+describe("member search in the header", () => {
+	const search = () =>
+		render(MemberHubShell, { props: { children } }).container.querySelector<HTMLFormElement>(
+			'form[role="search"]'
+		);
+
+	test("opens the directory for a member", () => {
+		pageState.data.user = user("member", true);
+		expect(search()).toHaveAttribute("action", "/dashboard/members");
+		expect(search()?.querySelector("input")).toHaveAttribute("name", "search");
+	});
+
+	test("is hidden from prospects, who can't open the directory", () => {
+		pageState.data.user = user("guest", true);
+		expect(search()).toBeNull();
+	});
+});
