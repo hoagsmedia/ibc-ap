@@ -23,11 +23,5 @@
 		</p>
 	</div>
 
-	{#if data.loadFailed}
-		<p role="alert" class="text-muted-foreground text-center text-lg">
-			We couldn't load events right now. Please try again in a few minutes.
-		</p>
-	{:else}
-		<EventBrowseSections events={data.events} />
-	{/if}
+	<EventBrowseSections events={data.events} />
 </div>

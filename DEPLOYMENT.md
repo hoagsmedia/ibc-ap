@@ -112,6 +112,18 @@ Use **Node 22** locally (see `.nvmrc`) to match the CI and Vercel runtime.
 | `pnpm lint`    | Prettier check + full ESLint                                           |
 | `pnpm run ci`  | What GitHub Actions runs: check + ESLint + tests + build (no Prettier) |
 
+## Public Events page
+
+`/events` is a static file, so logged-out visitors never wake the database. The build reads the published events that aren't members-only. When an admin changes one, the app calls a Vercel deploy hook and the page updates once that build finishes.
+
+Set this up once in each Vercel project:
+
+1. **Settings → Git → Deploy Hooks**: create a hook for the `main` branch.
+2. **Settings → Environment Variables**: add its URL as `EVENTS_DEPLOY_HOOK_URL` for **Production** only, marked sensitive. Anyone with the URL can start builds.
+3. Redeploy.
+
+Without it, admins see "the public Events page wasn't updated" after changing a public event.
+
 ## Cleaning up duplicate Vercel env vars
 
 If you see multiple `DATABASE_URL` or `DATABASE_URL_UNPOOLED` rows (e.g. old git-branch overrides), trim them in **Vercel → Project → Settings → Environment Variables** so each target environment has a single clear source of truth for the Neon branch you want (e.g. production branch `DATABASE_URL` for Production and optionally Preview).

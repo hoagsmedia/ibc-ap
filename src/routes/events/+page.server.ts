@@ -3,10 +3,20 @@ import { events } from "$lib/server/db/schema.js";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import type { PageServerLoad } from "./$types.js";
 
-/** Public page: published events that aren't members-only, and only the fields the page shows. */
+/** A static file: the database is read once per build, never when someone visits. */
+export const prerender = true;
+
+/**
+ * Published events that aren't members-only, and only the fields the page shows. Admin changes
+ * start a new build (`$lib/server/public-events`). If this query fails the build fails, which
+ * leaves the previous page up.
+ */
 export const load: PageServerLoad = async () => {
-	try {
-		const publicEvents = await db
+	// CI and other builds without a database still have to succeed.
+	if (!process.env.DATABASE_URL?.trim()) return { events: [] };
+
+	return {
+		events: await db
 			.select({
 				id: events.id,
 				img: events.img,
@@ -25,10 +35,6 @@ export const load: PageServerLoad = async () => {
 					eq(events.members_only, false)
 				)
 			)
-			.orderBy(desc(events.event_date));
-		return { events: publicEvents, loadFailed: false };
-	} catch (err) {
-		console.error("Could not load public events:", err);
-		return { events: [], loadFailed: true };
-	}
+			.orderBy(desc(events.event_date))
+	};
 };

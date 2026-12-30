@@ -6,6 +6,7 @@ import { db } from '$lib/server/db/index.js';
 import { events } from '$lib/server/db/schema.js';
 import type { PageServerLoad, Actions } from './$types.js';
 import { isAdmin, requireAdmin, requireUser } from '$lib/server/authz';
+import { isPublicEvent, rebuildPublicEvents } from '$lib/server/public-events';
 
 function generateId(): string {
 	return Date.now().toString(36) + Math.random().toString(36).substr(2, 9);
@@ -44,11 +45,12 @@ export const actions: Actions = {
 			return fail(400, { form });
 		}
 
+		let created: typeof events.$inferSelect | undefined;
 		try {
 			const eventId = generateId();
 			const eventDate = form.data.event_date ? new Date(form.data.event_date) : null;
 
-			await db.insert(events).values({
+			[created] = await db.insert(events).values({
 				id: eventId,
 				title: form.data.title,
 				description: form.data.description || null,
@@ -59,12 +61,13 @@ export const actions: Actions = {
 				members_only: form.data.members_only,
 				img: form.data.img || null,
 				created_by_id: user.id
-			});
+			}).returning();
 		} catch (error) {
 			console.error('Error creating event:', error);
 			return fail(500, { form, message: 'Failed to create event' });
 		}
 
-		throw redirect(302, '/admin/events');
+		const publicPage = isPublicEvent(created) ? await rebuildPublicEvents() : null;
+		throw redirect(302, publicPage ? `/admin/events?publicPage=${publicPage}` : '/admin/events');
 	}
 };

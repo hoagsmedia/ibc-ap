@@ -5,6 +5,7 @@ import { z } from "zod";
 import { UTApi } from "uploadthing/server";
 import { db } from "$lib/server/db/index.js";
 import { events } from "$lib/server/db/schema.js";
+import { isPublicEvent, rebuildPublicEvents } from "$lib/server/public-events";
 import { fileKeyFromUploadThingUrl } from "$lib/server/uploadthing-files";
 import { eq } from "drizzle-orm";
 import type { PageServerLoad, Actions } from "./$types.js";
@@ -72,17 +73,14 @@ export const actions: Actions = {
 			return fail(400, { form });
 		}
 
+		let affectsPublicPage = false;
 		try {
-			const existing = await db
-				.select({ img: events.img })
-				.from(events)
-				.where(eq(events.id, params.id))
-				.limit(1);
+			const existing = await db.select().from(events).where(eq(events.id, params.id)).limit(1);
 			const previousImageUrl = existing[0]?.img ?? null;
 			const nextImageUrl = form.data.img || null;
 			const eventDate = form.data.event_date ? new Date(form.data.event_date) : null;
 
-			await db
+			const [updated] = await db
 				.update(events)
 				.set({
 					title: form.data.title,
@@ -95,7 +93,9 @@ export const actions: Actions = {
 					img: nextImageUrl,
 					updated_at: new Date()
 				})
-				.where(eq(events.id, params.id));
+				.where(eq(events.id, params.id))
+				.returning();
+			affectsPublicPage = isPublicEvent(existing[0]) || isPublicEvent(updated);
 
 			if (previousImageUrl && previousImageUrl !== nextImageUrl) {
 				const key = fileKeyFromUploadThingUrl(previousImageUrl);
@@ -109,6 +109,7 @@ export const actions: Actions = {
 			return fail(500, { form, message: "Failed to update event" });
 		}
 
-		throw redirect(302, "/admin/events");
+		const publicPage = affectsPublicPage ? await rebuildPublicEvents() : null;
+		throw redirect(302, publicPage ? `/admin/events?publicPage=${publicPage}` : "/admin/events");
 	}
 };

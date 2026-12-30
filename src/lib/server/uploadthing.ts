@@ -2,6 +2,7 @@ import { createUploadthing, UTApi, UTFiles } from "uploadthing/server";
 import type { FileRouter } from "uploadthing/server";
 import { eq } from "drizzle-orm";
 import { refreshCachedUser } from "$lib/server/auth";
+import { isPublicEvent, rebuildPublicEvents } from "./public-events";
 import { db } from "./db";
 import { users, events } from "./db/schema";
 import { fileKeyFromUploadThingUrl } from "./uploadthing-files";
@@ -340,14 +341,15 @@ export const ourFileRouter = {
 		.onUploadComplete(async ({ metadata, file }) => {
 			try {
 				// Update event image in database
-				await db
+				const [updated] = await db
 					.update(events)
 					.set({
 						img: file.ufsUrl,
 						updated_at: new Date()
 					})
 					.where(eq(events.id, metadata.eventId))
-					.returning({ id: events.id, img: events.img });
+					.returning();
+				if (isPublicEvent(updated)) await rebuildPublicEvents();
 				await deleteOldUploadThingFileIfPresent(metadata.currentImageKey);
 			} catch (error) {
 				console.error("Failed to update event image:", error);
