@@ -22,7 +22,6 @@
 	import Images from "@lucide/svelte/icons/images";
 	import Award from "@lucide/svelte/icons/award";
 	import Link2 from "@lucide/svelte/icons/link-2";
-	import Film from "@lucide/svelte/icons/film";
 	import Dog from "@lucide/svelte/icons/dog";
 	import FlaskConical from "@lucide/svelte/icons/flask-conical";
 	import Beer from "@lucide/svelte/icons/beer";
@@ -75,7 +74,6 @@
 		"/gallery": Images,
 		"/founders-day": Award,
 		"/links": Link2,
-		"/movie": Film,
 		"/foodog": Dog,
 		"/science": FlaskConical,
 		"/styles": Beer
