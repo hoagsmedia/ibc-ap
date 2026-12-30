@@ -2,6 +2,7 @@ import { fail, redirect } from "@sveltejs/kit";
 import { superValidate } from "sveltekit-superforms";
 import { zod } from "sveltekit-superforms/adapters";
 import { z } from "zod";
+import { requireAdmin } from "$lib/server/authz";
 import { db } from "$lib/server/db/index.js";
 import { statsBeerConsumed } from "$lib/server/db/schema.js";
 import { parseOptionalDate } from "$lib/server/stats-form.js";
@@ -17,7 +18,8 @@ const formSchema = z.object({
 	gallons: z.coerce.number().positive()
 });
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
+	requireAdmin(locals);
 	return {
 		form: await superValidate(
 			{

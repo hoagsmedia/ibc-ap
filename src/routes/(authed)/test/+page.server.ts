@@ -1,5 +1,7 @@
 import type { PageServerLoad, Actions } from "./$types";
 import { fail, redirect } from "@sveltejs/kit";
+import { requireUser } from "$lib/server/authz";
+import { refreshCachedUser } from "$lib/server/auth";
 import { db } from "$lib/server/db";
 import { users } from "$lib/server/db/schema";
 import { canTakeIbcTest, requiresIbcTest } from "$lib/ibc-test";
@@ -7,27 +9,28 @@ import {
 	gradeTest,
 	listActiveQuestions,
 	readAnswers,
+	testVersion,
 	toPublicQuestion
 } from "$lib/server/test-questions";
 import { eq } from "drizzle-orm";
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	if (!locals.user) {
-		return fail(401);
-	}
+	const user = requireUser(locals);
 
 	// If user does not need the test (passed, or full member), redirect unless showing post-pass UI
 	const justPassed = url.searchParams.get("passed") === "true";
-	if (!requiresIbcTest(locals.user) && !justPassed) {
+	if (!requiresIbcTest(user) && !justPassed) {
 		throw redirect(302, "/dashboard");
 	}
-	if (!canTakeIbcTest(locals.user) && !justPassed) {
+	if (!canTakeIbcTest(user) && !justPassed) {
 		throw redirect(302, "/dashboard?restricted=test");
 	}
 
+	const questions = await listActiveQuestions();
 	return {
-		user: locals.user,
-		questions: (await listActiveQuestions()).map(toPublicQuestion)
+		user,
+		questions: questions.map(toPublicQuestion),
+		version: testVersion(questions)
 	};
 };
 
@@ -57,11 +60,17 @@ export const actions: Actions = {
 			return fail(503, { message: "The test has no questions right now. Please try again later." });
 		}
 
+		if (formData.get("version") !== testVersion(questions)) {
+			return fail(409, {
+				message:
+					"The test was updated while you were taking it. Reload the page to see the current questions."
+			});
+		}
+
 		const answers = readAnswers(questions, formData);
 		if (!answers) {
 			return fail(400, {
-				message:
-					"Please answer every question. If the test was updated while you were taking it, reload the page to see the current questions."
+				message: "Please answer every question."
 			});
 		}
 
@@ -76,6 +85,8 @@ export const actions: Actions = {
 					.update(users)
 					.set({ test_passed: testPassedDate })
 					.where(eq(users.id, locals.user.id));
+
+				await refreshCachedUser(locals.user.id);
 
 				// Update the locals.user for immediate reflection
 				locals.user.test_passed = testPassedDate;

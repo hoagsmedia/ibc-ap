@@ -11,10 +11,10 @@
 	const { data }: PageProps = $props();
 
 	let busy = $state(false);
-	let deleteId = $state<string | null>(null);
+	let deleteOpen = $state(false);
+	let deleting = $state<PageProps["data"]["questions"][number]>();
 
 	const activeCount = $derived(data.questions.filter((q) => q.active).length);
-	const deleting = $derived(data.questions.find((q) => q.id === deleteId));
 
 	const submit: SubmitFunction = () => {
 		busy = true;
@@ -24,7 +24,7 @@
 			}
 			await update();
 			busy = false;
-			deleteId = null;
+			deleteOpen = false;
 		};
 	};
 </script>
@@ -109,7 +109,10 @@
 						variant="outline"
 						size="icon"
 						disabled={busy}
-						onclick={() => (deleteId = question.id)}
+						onclick={() => {
+							deleting = question;
+							deleteOpen = true;
+						}}
 						aria-label="Delete: {question.question}"
 					>
 						<Trash2 class="text-destructive h-4 w-4" />
@@ -120,7 +123,7 @@
 	</ol>
 </div>
 
-<Dialog.Root open={deleteId !== null} onOpenChange={(open) => !open && (deleteId = null)}>
+<Dialog.Root bind:open={deleteOpen}>
 	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Delete this question?</Dialog.Title>
@@ -129,9 +132,9 @@
 			</Dialog.Description>
 		</Dialog.Header>
 		<Dialog.Footer>
-			<Button variant="outline" onclick={() => (deleteId = null)}>Cancel</Button>
+			<Button variant="outline" onclick={() => (deleteOpen = false)}>Cancel</Button>
 			<form method="POST" action="?/delete" use:enhance={submit}>
-				<input type="hidden" name="id" value={deleteId} />
+				<input type="hidden" name="id" value={deleting?.id} />
 				<Button type="submit" variant="destructive" disabled={busy}>Delete question</Button>
 			</form>
 		</Dialog.Footer>

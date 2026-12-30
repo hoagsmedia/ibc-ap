@@ -74,12 +74,13 @@
 				use:enhance={() => {
 					loading = true;
 					return async ({ update }) => {
-						loading = false;
 						await update();
+						loading = false;
 					};
 				}}
 				class="space-y-4 sm:space-y-5"
 			>
+				<input type="hidden" name="version" value={data.version} />
 				{#if data.questions}
 					{#each data.questions as question, questionIndex (question.id)}
 						<Card class="border-border overflow-hidden shadow-sm">

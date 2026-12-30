@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { IbcTestQuestion } from "$lib/server/db/schema";
 import { starterQuestions } from "../../../scripts/ibc-test-starter-questions";
-import { gradeTest, parseQuestionForm, readAnswers, toPublicQuestion } from "./test-questions";
+import {
+	gradeTest,
+	parseQuestionForm,
+	readAnswers,
+	testVersion,
+	toPublicQuestion
+} from "./test-questions";
 
 const question = (id: string, correct_option: number): IbcTestQuestion => ({
 	id,
@@ -50,6 +56,20 @@ describe("taking the test", () => {
 			userAnswer: "Lager",
 			correctAnswer: "Stout"
 		});
+	});
+
+	it("notices edited wording or answers, but not a reorder", () => {
+		const [a, b] = questions;
+		const version = testVersion([a, b]);
+		expect(testVersion([b, a])).toBe(version);
+		expect(testVersion([{ ...a, options: ["Lager", "Ale", "Stout"] }, b])).not.toBe(version);
+		expect(testVersion([{ ...a, question: "New wording" }, b])).not.toBe(version);
+		expect(testVersion([a])).not.toBe(version);
+	});
+
+	it("keeps the correct answer out of the version sent to the browser", () => {
+		const [a, b] = questions;
+		expect(testVersion([{ ...a, correct_option: 1 }, b])).toBe(testVersion([a, b]));
 	});
 
 	it("never passes a test with no questions", () => {

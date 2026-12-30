@@ -1,6 +1,7 @@
 import { createUploadthing, UTApi, UTFiles } from "uploadthing/server";
 import type { FileRouter } from "uploadthing/server";
 import { eq } from "drizzle-orm";
+import { refreshCachedUser } from "$lib/server/auth";
 import { db } from "./db";
 import { users, events } from "./db/schema";
 import { fileKeyFromUploadThingUrl } from "./uploadthing-files";
@@ -156,6 +157,7 @@ export const ourFileRouter = {
 					})
 					.where(eq(users.id, metadata.userId))
 					.returning({ id: users.id, img: users.img });
+				await refreshCachedUser(metadata.userId);
 				await deleteOldUploadThingFileIfPresent(metadata.currentImageKey);
 			} catch (error) {
 				console.error("Failed to update user profile image:", error);
@@ -272,6 +274,7 @@ export const ourFileRouter = {
 					})
 					.where(eq(users.id, metadata.memberId)) // Use memberId instead of userId
 					.returning({ id: users.id, img: users.img });
+				await refreshCachedUser(metadata.memberId);
 
 				await deleteOldUploadThingFileIfPresent(metadata.currentImageKey);
 			} catch (error) {

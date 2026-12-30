@@ -1,3 +1,4 @@
+import postgres from "postgres";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { client } from "$lib/server/db";
 import {
@@ -55,6 +56,21 @@ describe.skipIf(!testDb || testDb !== process.env.DATABASE_URL)(
 				correct_option: 2
 			});
 			expect(await updateQuestion("missing", input("x"))).toBe(false);
+		});
+
+		it("keeps one question even when two admins act at the same time", async () => {
+			await setQuestionActive(await idOf("one"), false);
+			const three = await idOf("three");
+			const otherAdmin = postgres(testDb!, { max: 1 });
+			let attempt: Promise<boolean> | undefined;
+			await otherAdmin.begin(async (tx) => {
+				await tx`update ibc_test_questions set active = false where question = 'two'`;
+				attempt = deleteQuestion(three);
+				// Long enough for the delete to reach the database while this change is unsaved.
+				await new Promise((resolve) => setTimeout(resolve, 200));
+			});
+			expect(await attempt).toBe(false);
+			await otherAdmin.end();
 		});
 
 		it("keeps at least one question on the test", async () => {

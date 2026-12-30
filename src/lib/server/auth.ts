@@ -291,6 +291,22 @@ export async function invalidateSession(sessionId: string) {
 	await db.delete(table.session).where(eq(table.session.id, sessionId));
 }
 
+/**
+ * Call after changing a user's row, so their next request sees the change instead of a cached copy.
+ * Keeps them signed in. Never throws: the change is already saved, and the cache expires by itself.
+ */
+export async function refreshCachedUser(userId: string): Promise<void> {
+	try {
+		const rows = await db
+			.select({ id: table.session.id })
+			.from(table.session)
+			.where(eq(table.session.userId, userId));
+		await Promise.all(rows.map((row) => invalidateSessionCache(row.id)));
+	} catch (error) {
+		console.error("Could not refresh the cached user:", error);
+	}
+}
+
 export async function invalidateAllSessionsForUser(userId: string) {
 	const rows = await db
 		.select({ id: table.session.id })

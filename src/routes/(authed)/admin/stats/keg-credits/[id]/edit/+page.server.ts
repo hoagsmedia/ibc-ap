@@ -1,6 +1,7 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 import { superValidate } from "sveltekit-superforms";
 import { zod } from "sveltekit-superforms/adapters";
+import { requireAdmin } from "$lib/server/authz";
 import { db } from "$lib/server/db/index.js";
 import { kegCreditsFormSchema } from "$lib/keg-credits-form-schema.js";
 import { statsKegCredits } from "$lib/server/db/schema.js";
@@ -9,7 +10,8 @@ import type { Actions, PageServerLoad } from "./$types.js";
 
 const formSchema = kegCreditsFormSchema;
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ locals, params }) => {
+	requireAdmin(locals);
 	const [row] = await db
 		.select()
 		.from(statsKegCredits)

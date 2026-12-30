@@ -1,3 +1,4 @@
+import { refreshCachedUser } from "$lib/server/auth";
 import { dev } from "$app/environment";
 import type { PageServerLoad, Actions } from "./$types";
 import {
@@ -357,6 +358,7 @@ export const actions: Actions = {
 			.update(users)
 			.set({ [column.name]: date, updated_at: new Date() })
 			.where(eq(users.id, locals.user.id));
+		await refreshCachedUser(locals.user.id);
 
 		throw redirect(303, "/dashboard#prospect-progress");
 	},
@@ -390,6 +392,7 @@ export const actions: Actions = {
 			.update(users)
 			.set({ [column.name]: null, updated_at: new Date() })
 			.where(eq(users.id, locals.user.id));
+		await refreshCachedUser(locals.user.id);
 
 		throw redirect(303, "/dashboard#prospect-progress");
 	},

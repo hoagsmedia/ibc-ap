@@ -1,4 +1,5 @@
-import { and, asc, eq, max, ne } from "drizzle-orm";
+import { createHash } from "node:crypto";
+import { asc, eq, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "$lib/server/db";
 import { ibcTestQuestions, type IbcTestQuestion } from "$lib/server/db/schema";
@@ -11,6 +12,16 @@ export type PublicTestQuestion = Pick<IbcTestQuestion, "id" | "question" | "opti
 
 export function toPublicQuestion({ id, question, options }: IbcTestQuestion): PublicTestQuestion {
 	return { id, question, options };
+}
+
+/**
+ * Changes when the wording or answers change, so a test that was edited while someone was taking it
+ * isn't graded against the wrong answers. Sent to the browser, so it must not cover the correct answer.
+ */
+export function testVersion(questions: IbcTestQuestion[]): string {
+	const shown = questions.map(({ id, question, options }) => [id, question, options]);
+	shown.sort(([a], [b]) => (a < b ? -1 : 1));
+	return createHash("sha256").update(JSON.stringify(shown)).digest("hex");
 }
 
 export type TestResult = {
@@ -142,18 +153,24 @@ export async function updateQuestion(id: string, value: QuestionInput): Promise<
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
+/** One admin change at a time, so two admins can't each remove "the other" last question. */
+async function lockForChanges(tx: Tx): Promise<void> {
+	await tx.execute(sql`LOCK TABLE ${ibcTestQuestions} IN SHARE ROW EXCLUSIVE MODE`);
+}
+
 async function hasOtherActive(tx: Tx, id: string): Promise<boolean> {
-	const others = await tx
+	const active = await tx
 		.select({ id: ibcTestQuestions.id })
 		.from(ibcTestQuestions)
-		.where(and(eq(ibcTestQuestions.active, true), ne(ibcTestQuestions.id, id)))
-		.limit(1);
-	return others.length > 0;
+		.where(eq(ibcTestQuestions.active, true))
+		.limit(2);
+	return active.some((row) => row.id !== id);
 }
 
 /** False when this would leave the test with no questions. */
 export function setQuestionActive(id: string, active: boolean): Promise<boolean> {
 	return db.transaction(async (tx) => {
+		await lockForChanges(tx);
 		if (!active && !(await hasOtherActive(tx, id))) return false;
 		await tx
 			.update(ibcTestQuestions)
@@ -166,6 +183,7 @@ export function setQuestionActive(id: string, active: boolean): Promise<boolean>
 /** False when this would leave the test with no questions. */
 export function deleteQuestion(id: string): Promise<boolean> {
 	return db.transaction(async (tx) => {
+		await lockForChanges(tx);
 		if (!(await hasOtherActive(tx, id))) return false;
 		await tx.delete(ibcTestQuestions).where(eq(ibcTestQuestions.id, id));
 		return true;
@@ -174,21 +192,22 @@ export function deleteQuestion(id: string): Promise<boolean> {
 
 export function moveQuestion(id: string, direction: "up" | "down"): Promise<void> {
 	return db.transaction(async (tx) => {
-		const ids = (
-			await tx
-				.select({ id: ibcTestQuestions.id })
-				.from(ibcTestQuestions)
-				.orderBy(...inOrder)
-		).map((r) => r.id);
-		const from = ids.indexOf(id);
+		await lockForChanges(tx);
+		const rows = await tx
+			.select({ id: ibcTestQuestions.id, sort_order: ibcTestQuestions.sort_order })
+			.from(ibcTestQuestions)
+			.orderBy(...inOrder);
+		const from = rows.findIndex((row) => row.id === id);
 		const to = direction === "up" ? from - 1 : from + 1;
-		if (from < 0 || to < 0 || to >= ids.length) return;
-		[ids[from], ids[to]] = [ids[to], ids[from]];
-		for (const [index, rowId] of ids.entries()) {
+		if (from < 0 || to < 0 || to >= rows.length) return;
+		[rows[from], rows[to]] = [rows[to], rows[from]];
+		// Usually just the two that swapped; the rest only if deletions left gaps.
+		for (const [index, row] of rows.entries()) {
+			if (row.sort_order === index + 1) continue;
 			await tx
 				.update(ibcTestQuestions)
 				.set({ sort_order: index + 1 })
-				.where(eq(ibcTestQuestions.id, rowId));
+				.where(eq(ibcTestQuestions.id, row.id));
 		}
 	});
 }

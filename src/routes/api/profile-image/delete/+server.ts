@@ -1,6 +1,7 @@
 import { json } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
 import { UTApi } from "uploadthing/server";
+import { refreshCachedUser } from "$lib/server/auth";
 import { db } from "$lib/server/db";
 import { users } from "$lib/server/db/schema";
 import { fileKeyFromUploadThingUrl } from "$lib/server/uploadthing-files";
@@ -38,6 +39,7 @@ export async function POST({ request, locals }) {
 			updated_at: new Date()
 		})
 		.where(eq(users.id, targetUser.id));
+	await refreshCachedUser(targetUser.id);
 
 	if (fileKey) {
 		try {

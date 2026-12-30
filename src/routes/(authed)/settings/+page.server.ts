@@ -1,5 +1,6 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
+import { refreshCachedUser } from "$lib/server/auth";
 import { db } from "$lib/server/db";
 import * as table from "$lib/server/db/schema";
 import type { Actions, PageServerLoad } from "./$types";
@@ -130,6 +131,7 @@ export const actions: Actions = {
 			};
 
 			await db.update(table.users).set(set).where(eq(table.users.id, event.locals.user.id));
+			await refreshCachedUser(event.locals.user.id);
 
 			return message(form, "Profile updated successfully!");
 		} catch (error) {
