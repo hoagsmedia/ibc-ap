@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
 	import { enhance } from "$app/forms";
 	import { Button } from "$lib/components/ui/button";
 	import { Input } from "$lib/components/ui/input";
@@ -81,7 +82,7 @@
 									autocomplete="new-password"
 									required
 									minlength={8}
-									maxlength={24}
+									maxlength={PASSWORD_MAX_LENGTH}
 									disabled={loading}
 									class="pr-10"
 								/>
@@ -110,7 +111,7 @@
 									autocomplete="new-password"
 									required
 									minlength={8}
-									maxlength={24}
+									maxlength={PASSWORD_MAX_LENGTH}
 									disabled={loading}
 									class="pr-10"
 								/>

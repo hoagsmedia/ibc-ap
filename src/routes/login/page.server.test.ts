@@ -1,13 +1,92 @@
-import { describe, expect, it, vi } from "vitest";
+import { hash } from "argon2";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// No database or sessions: only the exported action set is inspected.
-vi.mock("$lib/server/db", () => ({ db: {} }));
-vi.mock("$lib/server/auth", () => ({}));
+// Synthetic accounts, mocked DB and sessions: no database, no network.
+const state = vi.hoisted(() => ({
+	user: null as null | Record<string, unknown>,
+	inserted: null as null | Record<string, unknown>
+}));
+
+vi.mock("$lib/server/db", () => ({
+	db: {
+		select: () => ({ from: () => ({ where: async () => (state.user ? [state.user] : []) }) }),
+		insert: () => ({
+			values: async (row: Record<string, unknown>) => {
+				state.inserted = row;
+			}
+		})
+	}
+}));
+vi.mock("$lib/server/auth", () => ({
+	generateSessionToken: () => "synthetic-token",
+	createSession: async () => ({ expires_at: new Date() }),
+	setSessionTokenCookie: () => {}
+}));
+vi.mock("$lib/server/invitations", () => ({
+	validateInvitationToken: async () => ({
+		valid: true,
+		invitation: { inviter_name: "Synthetic Sponsor" }
+	}),
+	markInvitationTokenAsUsed: async () => {}
+}));
+vi.mock("$lib/server/username", () => ({ getUniqueUsernameForNewUser: async () => "synthetic" }));
 
 const { actions } = await import("./+page.server");
+const { actions: inviteActions } = await import("../invite/[token]/+page.server");
+
+function body(fields: Record<string, string>) {
+	const data = new FormData();
+	for (const [key, value] of Object.entries(fields)) data.set(key, value);
+	return new Request("http://localhost/", { method: "POST", body: data });
+}
+
+function login(password: string) {
+	return actions.login({
+		request: body({ email: "prospect@example.com", password })
+	} as unknown as Parameters<typeof actions.login>[0]);
+}
+
+function register(password: string) {
+	return inviteActions.register({
+		locals: { user: null },
+		params: { token: "synthetic" },
+		request: body({
+			name: "Synthetic Prospect",
+			email: "prospect@example.com",
+			password,
+			confirmPassword: password
+		})
+	} as unknown as Parameters<typeof inviteActions.register>[0]);
+}
+
+beforeEach(() => {
+	state.user = null;
+	state.inserted = null;
+});
 
 describe("/login actions", () => {
 	it("exposes only login; open self-registration is not available", () => {
 		expect(Object.keys(actions)).toEqual(["login"]);
+	});
+
+	it.each([24, 25, 255])("signs in with a %i-character password set at signup", async (length) => {
+		const password = "x".repeat(length);
+		await expect(register(password)).rejects.toMatchObject({ status: 302 });
+		state.user = { ...state.inserted, website_first_login_at: new Date() };
+		await expect(login(password)).rejects.toMatchObject({ status: 302, location: "/dashboard" });
+	});
+
+	it("rejects a password over the limit at signup and at login", async () => {
+		const password = "x".repeat(256);
+		expect(await register(password)).toMatchObject({ status: 400 });
+		expect(state.inserted).toBeNull();
+
+		state.user = {
+			id: "u1",
+			password_hash: await hash(password),
+			role: "guest",
+			account_active: true
+		};
+		expect(await login(password)).toMatchObject({ status: 400 });
 	});
 });
