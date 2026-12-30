@@ -12,6 +12,7 @@ import {
 	getClientIp,
 	normalizeIdentifier,
 	LOGIN_IP_RULE,
+	LOGIN_ACCOUNT_RULE,
 	LOGIN_IDENTIFIER_RULE,
 	RATE_LIMITED_MESSAGE
 } from "$lib/server/rate-limit";
@@ -55,14 +56,18 @@ export const actions: Actions = {
 
 		// Brute-force guard: throttle per source IP and per credential before
 		// touching the DB. Fails open when Redis is not configured.
-		const rate = await enforceRateLimits([
-			{ scope: "login:ip", identifier: getClientIp(event), rule: LOGIN_IP_RULE },
-			{
-				scope: "login:id",
-				identifier: normalizeIdentifier(emailOrUsername),
-				rule: LOGIN_IDENTIFIER_RULE
-			}
+		const ip = getClientIp(event);
+		const account = normalizeIdentifier(emailOrUsername);
+		let rate = await enforceRateLimits([
+			{ scope: "login:ip", identifier: ip, rule: LOGIN_IP_RULE },
+			{ scope: "login:id", identifier: `${ip}:${account}`, rule: LOGIN_IDENTIFIER_RULE }
 		]);
+		// Attempts already blocked above must not use up the account's shared allowance.
+		if (!rate.limited) {
+			rate = await enforceRateLimits([
+				{ scope: "login:account", identifier: account, rule: LOGIN_ACCOUNT_RULE }
+			]);
+		}
 		if (rate.limited) {
 			return fail(429, { message: RATE_LIMITED_MESSAGE });
 		}

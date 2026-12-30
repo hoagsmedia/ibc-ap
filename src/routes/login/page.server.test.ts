@@ -4,7 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // Synthetic accounts, mocked DB and sessions: no database, no network.
 const state = vi.hoisted(() => ({
 	user: null as null | Record<string, unknown>,
-	inserted: null as null | Record<string, unknown>
+	inserted: null as null | Record<string, unknown>,
+	counts: new Map<string, number>()
+}));
+
+vi.mock("$lib/server/redis", () => ({
+	incrementWithExpiry: async (key: string) => {
+		const count = (state.counts.get(key) ?? 0) + 1;
+		state.counts.set(key, count);
+		return count;
+	}
 }));
 
 vi.mock("$lib/server/db", () => {
@@ -42,8 +51,9 @@ function body(fields: Record<string, string>) {
 	return new Request("http://localhost/", { method: "POST", body: data });
 }
 
-function login(password: string) {
+function login(password: string, ip = "192.0.2.1") {
 	return actions.login({
+		getClientAddress: () => ip,
 		request: body({ email: "prospect@example.com", password })
 	} as unknown as Parameters<typeof actions.login>[0]);
 }
@@ -64,6 +74,20 @@ function register(password: string) {
 beforeEach(() => {
 	state.user = null;
 	state.inserted = null;
+	state.counts.clear();
+});
+
+describe("/login attempt limits", () => {
+	it("doesn't lock a member out because someone else kept guessing", async () => {
+		for (let i = 0; i < 100; i++) await login("wrong-guess", "192.0.2.66");
+		expect(await login("wrong-guess", "192.0.2.66")).toMatchObject({ status: 429 });
+		expect(await login("wrong-guess", "192.0.2.1")).toMatchObject({ status: 400 });
+	});
+
+	it("still stops guessing spread over many addresses", async () => {
+		for (let i = 0; i < 40; i++) await login("wrong-guess", `198.51.100.${i}`);
+		expect(await login("wrong-guess", "192.0.2.1")).toMatchObject({ status: 429 });
+	});
 });
 
 describe("/login actions", () => {

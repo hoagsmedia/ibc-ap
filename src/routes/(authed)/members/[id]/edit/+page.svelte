@@ -44,7 +44,7 @@
 		img: string;
 		role: string;
 		likes: string;
-		mbr: number;
+		mbr: number | null;
 		msd: string;
 		dops: boolean;
 		dops_date: string;
@@ -63,7 +63,7 @@
 			img: member.img ?? "",
 			role: member.role ?? "",
 			likes: member.likes ?? "",
-			mbr: member.mbr ?? 0,
+			mbr: member.mbr ?? null,
 			msd: member.msd ?? "",
 			dops: Boolean(member.dops),
 			dops_date: member.dops_date ?? "",
@@ -439,7 +439,7 @@
 				<Form.Field {form} name="mbr">
 					<Form.Control>
 						{#snippet children({ props })}
-							<Form.Label>Member number</Form.Label>
+							<Form.Label>Member number (blank if none yet)</Form.Label>
 							<Input type="number" step="0.1" {...props} bind:value={$formData.mbr} />
 						{/snippet}
 					</Form.Control>

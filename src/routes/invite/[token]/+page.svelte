@@ -69,7 +69,13 @@
 					<div class="space-y-2">
 						<Label for="password">Password</Label>
 
-						<PasswordInput id="password" name="password" required disabled={loading} />
+						<PasswordInput
+							id="password"
+							name="password"
+							autocomplete="new-password"
+							required
+							disabled={loading}
+						/>
 						<p class="text-muted-foreground text-sm">At least 8 characters</p>
 					</div>
 
@@ -79,6 +85,7 @@
 						<PasswordInput
 							id="confirmPassword"
 							name="confirmPassword"
+							autocomplete="new-password"
 							required
 							disabled={loading}
 						/>

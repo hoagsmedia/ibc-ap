@@ -88,14 +88,14 @@
 							</div>
 						{/if}
 						<Card.Header class={event.img ? "" : "rounded-t-lg"}>
-							<div class="flex items-start justify-between gap-2">
+							<div class="flex flex-wrap items-start justify-between gap-2">
 								<div class="space-y-2">
 									<Card.Title class="text-xl">{event.title}</Card.Title>
 									{#if event.description}
 										<Card.Description class="text-base">{event.description}</Card.Description>
 									{/if}
 								</div>
-								<div class="flex shrink-0 flex-col items-end gap-1">
+								<div class="flex flex-wrap gap-1">
 									<Badge variant="default">Upcoming</Badge>
 									{#if event.members_only}
 										<Badge variant="secondary">Members only</Badge>
@@ -153,7 +153,7 @@
 							</div>
 						{/if}
 						<Card.Header class={event.img ? "" : "rounded-t-lg"}>
-							<div class="flex items-start justify-between gap-2">
+							<div class="flex flex-wrap items-start justify-between gap-2">
 								<div class="space-y-2">
 									<Card.Title class="text-lg">{event.title}</Card.Title>
 									{#if event.description}

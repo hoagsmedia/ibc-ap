@@ -18,7 +18,8 @@ export const memberSchema = z.object({
 	img: z.string().optional(),
 	role: z.string(),
 	likes: z.string().optional(),
-	mbr: z.number(),
+	/** Blank means no member number yet. */
+	mbr: z.number().nullable(),
 	msd: z.string(),
 	sponsor: z.string(),
 	test_passed: z.string(),

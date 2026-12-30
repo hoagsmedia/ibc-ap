@@ -186,7 +186,7 @@
 									>{member.name || "N/A"}</span
 								>
 								<span class="text-muted-foreground block text-sm sm:hidden"
-									>Member #{member.mbr || "N/A"}</span
+									>{member.mbr ? `Member #${member.mbr}` : "No number yet"}</span
 								>
 							</Table.Cell>
 							<Table.Cell class="hidden tabular-nums sm:table-cell"

@@ -9,16 +9,15 @@
 
 	let { data }: { data: PageData } = $props();
 
-	// Format date helper
-	function formatDate(date: Date | string | null): string {
+	/** Calendar days are saved as midnight UTC; club time would show the day before. */
+	function formatDate(date: Date | string | null, timeZone = "UTC"): string {
 		if (!date) return "Not set";
 		const parsedDate = typeof date === "string" ? new Date(date) : date;
 		return new Intl.DateTimeFormat("en-US", {
 			year: "numeric",
 			month: "long",
 			day: "numeric",
-			// These are calendar days saved as midnight UTC; local time would show the day before.
-			timeZone: "UTC"
+			timeZone
 		}).format(parsedDate);
 	}
 
@@ -169,7 +168,9 @@
 						<div>
 							<h4 class="mb-2 font-medium">Test Passed</h4>
 							<p class="text-muted-foreground text-sm">
-								{data.member.test_passed ? formatDate(data.member.test_passed) : "Not completed"}
+								{data.member.test_passed
+									? formatDate(data.member.test_passed, "America/Los_Angeles")
+									: "Not completed"}
 							</p>
 						</div>
 						<div>

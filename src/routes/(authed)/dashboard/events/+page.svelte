@@ -12,10 +12,7 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-6xl px-4 py-8">
-	<MemberHubPageHeader
-		title="Club events"
-		description="Live calendar from the club database. Full members see every published event (open and members-only). Prospects see open events only."
-	>
+	<MemberHubPageHeader title="Club events" description="Everything coming up at the club.">
 		{#snippet descriptionExtra()}
 			{#if !data.canViewMembersOnly}
 				<p class="text-muted-foreground text-sm">

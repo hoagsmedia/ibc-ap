@@ -52,7 +52,7 @@ export const load: PageServerLoad = async ({ locals, params, url, request }) => 
 		img: member.img ?? "",
 		role: member.role,
 		likes: member.likes ?? "",
-		mbr: member.mbr ?? 0,
+		mbr: member.mbr,
 		msd: msdToDateInputValue(member.msd),
 		dops: member.dops ?? false,
 		dops_date: member.dops_date ?? "",

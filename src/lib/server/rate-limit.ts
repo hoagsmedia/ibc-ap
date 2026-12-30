@@ -60,10 +60,18 @@ function rule(
 // The per-IP limits must fit a whole meeting signing in over the club's one wifi address. Guessing is
 // stopped by the per-account and per-token limits. All are overridable via env.
 export const LOGIN_IP_RULE = rule("IBC_RL_LOGIN_IP_LIMIT", "IBC_RL_LOGIN_WINDOW", 150, 15 * MINUTE);
+/** Per account from one address, so someone else's wrong guesses don't lock a member out. */
 export const LOGIN_IDENTIFIER_RULE = rule(
 	"IBC_RL_LOGIN_ID_LIMIT",
 	"IBC_RL_LOGIN_WINDOW",
 	8,
+	15 * MINUTE
+);
+/** Per account from every address together, against guessing spread over many addresses. */
+export const LOGIN_ACCOUNT_RULE = rule(
+	"IBC_RL_LOGIN_ACCOUNT_LIMIT",
+	"IBC_RL_LOGIN_WINDOW",
+	40,
 	15 * MINUTE
 );
 export const PASSWORD_RESET_IP_RULE = rule(

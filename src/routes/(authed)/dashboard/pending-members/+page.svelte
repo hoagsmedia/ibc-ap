@@ -135,7 +135,7 @@
 									/>
 								</div>
 								<div class="min-w-0 space-y-2">
-									<p class="text-base font-semibold">Date rung in</p>
+									<Label for="rungInDate-{pending.id}">Date rung in</Label>
 									<DatePickerField id="rungInDate-{pending.id}" name="rungInDate" value="" />
 								</div>
 								<Button type="submit">Make a member</Button>

@@ -89,7 +89,7 @@
 	});
 </script>
 
-<input type="hidden" {id} {name} bind:value {disabled} />
+<input type="hidden" {name} bind:value {disabled} />
 
 <Popover.Root bind:open>
 	<Popover.Trigger>
@@ -99,6 +99,8 @@
 				type="button"
 				variant="outline"
 				{disabled}
+				{id}
+				aria-describedby="{id}-value"
 				aria-invalid={ariaInvalid}
 				class={cn(
 					"w-full max-w-full min-w-0 justify-between gap-2 px-3.5 text-base font-normal",
@@ -106,7 +108,7 @@
 					className
 				)}
 			>
-				<span class="truncate text-left">{formatDateOnlyLabel(value)}</span>
+				<span id="{id}-value" class="truncate text-left">{formatDateOnlyLabel(value)}</span>
 				<ChevronDownIcon class="size-5 shrink-0 opacity-70" />
 			</Button>
 		{/snippet}
