@@ -230,7 +230,9 @@ export async function validateMemberRolloutToken(token: string): Promise<{
 		.where(eq(table.users.id, row.target_user_id))
 		.limit(1);
 
-	if (!target) return { valid: false };
+	// Several members can send a link to the same person. Once one is used, the rest must not be able
+	// to reset the password.
+	if (!target || target.account_active) return { valid: false };
 
 	return { valid: true, row, target };
 }
@@ -262,7 +264,12 @@ export async function completeMemberRolloutActivation(
 		await tx
 			.update(table.memberRolloutTokens)
 			.set({ used_at: new Date() })
-			.where(eq(table.memberRolloutTokens.token, token));
+			.where(
+				and(
+					eq(table.memberRolloutTokens.target_user_id, targetUser.id),
+					isNull(table.memberRolloutTokens.used_at)
+				)
+			);
 	});
 
 	await invalidateAllSessionsForUser(targetUser.id);

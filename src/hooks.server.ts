@@ -1,4 +1,4 @@
-import type { Handle } from "@sveltejs/kit";
+import { error, type Handle } from "@sveltejs/kit";
 import { building, dev } from "$app/environment";
 import { canAccessPlatform } from "$lib/server/account-access";
 import { ibcDebugEnabled } from "$lib/server/ibc-debug";
@@ -32,7 +32,18 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	}
 
 	const auth = await import("$lib/server/auth.js");
-	const { session, user } = await auth.validateSessionToken(sessionToken);
+	const { session, user, error: lookupFailed } = await auth.validateSessionToken(sessionToken);
+
+	// The database couldn't be reached, which says nothing about the sign-in: keep the cookie so a
+	// brief outage doesn't sign everyone out.
+	if (lookupFailed) {
+		if (event.route.id?.startsWith("/(authed)")) {
+			error(503, "We couldn't reach the club database. Please try again in a minute.");
+		}
+		event.locals.user = null;
+		event.locals.session = null;
+		return resolve(event);
+	}
 
 	let effectiveUser = user;
 	let effectiveSession = session;

@@ -1,6 +1,7 @@
 import { and, eq, ne } from "drizzle-orm";
 import { db } from "$lib/server/db";
 import { users } from "$lib/server/db/schema";
+import { emailMatches } from "$lib/server/email-match";
 
 type DbClient = typeof db;
 
@@ -34,7 +35,7 @@ export async function getEmailConflictMessage(
 	const [existing] = await database
 		.select({ id: users.id })
 		.from(users)
-		.where(and(eq(users.email, normalized), ne(users.id, excludeUserId)));
+		.where(and(emailMatches(normalized), ne(users.id, excludeUserId)));
 
 	return existing ? `Another member already uses the email ${normalized}.` : null;
 }

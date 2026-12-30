@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { RequestEvent } from "@sveltejs/kit";
+import { hasSignedInHint, SIGNED_IN_HINT_COOKIE } from "$lib/signed-in-hint";
 import {
 	deleteSessionTokenCookie,
 	generateSessionToken,
@@ -54,8 +55,7 @@ describe("setSessionTokenCookie", () => {
 		const expires = new Date(Date.now() + 30 * DAY);
 		setSessionTokenCookie(event, "tok", expires);
 
-		expect(set).toHaveBeenCalledTimes(1);
-		const [name, value, opts] = set.mock.calls[0];
+		const [name, value, opts] = set.mock.calls.find((c) => c[0] === sessionCookieName)!;
 		expect(name).toBe(sessionCookieName);
 		expect(value).toBe("tok");
 		expect(opts).toMatchObject({
@@ -70,12 +70,12 @@ describe("setSessionTokenCookie", () => {
 		vi.stubEnv("NODE_ENV", "development");
 		const dev = fakeEvent();
 		setSessionTokenCookie(dev.event, "tok", new Date());
-		expect(dev.set.mock.calls[0][2].secure).toBe(false);
+		expect(dev.set.mock.calls.map((c) => c[2].secure)).toEqual([false, false]);
 
 		vi.stubEnv("NODE_ENV", "production");
 		const prod = fakeEvent();
 		setSessionTokenCookie(prod.event, "tok", new Date());
-		expect(prod.set.mock.calls[0][2].secure).toBe(true);
+		expect(prod.set.mock.calls.map((c) => c[2].secure)).toEqual([true, true]);
 	});
 });
 
@@ -83,9 +83,26 @@ describe("deleteSessionTokenCookie", () => {
 	it("clears the session cookie with matching security options", () => {
 		const { event, del } = fakeEvent();
 		deleteSessionTokenCookie(event);
-		expect(del).toHaveBeenCalledTimes(1);
-		const [name, opts] = del.mock.calls[0];
+		const [name, opts] = del.mock.calls.find((c) => c[0] === sessionCookieName)!;
 		expect(name).toBe(sessionCookieName);
 		expect(opts).toMatchObject({ path: "/", httpOnly: true, sameSite: "lax" });
+	});
+});
+
+describe("signed-in hint for static pages", () => {
+	it("tells the browser someone is signed in without revealing who", () => {
+		const { event, set, del } = fakeEvent();
+		setSessionTokenCookie(event, "secret-token", new Date());
+		const [, value, opts] = set.mock.calls.find((c) => c[0] === SIGNED_IN_HINT_COOKIE)!;
+		expect(value).toBe("1");
+		expect(opts.httpOnly).toBe(false);
+		deleteSessionTokenCookie(event);
+		expect(del.mock.calls.map((c) => c[0])).toContain(SIGNED_IN_HINT_COOKIE);
+	});
+
+	it("is read from the browser's cookies", () => {
+		expect(hasSignedInHint("a=b; ibc-signed-in=1")).toBe(true);
+		expect(hasSignedInHint("")).toBe(false);
+		expect(hasSignedInHint("not-ibc-signed-in=1")).toBe(false);
 	});
 });

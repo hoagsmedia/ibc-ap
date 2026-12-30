@@ -57,9 +57,9 @@ function rule(
 	};
 }
 
-// Defaults are deliberately generous for real users but tight against
-// automated abuse. All are overridable via env.
-export const LOGIN_IP_RULE = rule("IBC_RL_LOGIN_IP_LIMIT", "IBC_RL_LOGIN_WINDOW", 20, 15 * MINUTE);
+// The per-IP limits must fit a whole meeting signing in over the club's one wifi address. Guessing is
+// stopped by the per-account and per-token limits. All are overridable via env.
+export const LOGIN_IP_RULE = rule("IBC_RL_LOGIN_IP_LIMIT", "IBC_RL_LOGIN_WINDOW", 150, 15 * MINUTE);
 export const LOGIN_IDENTIFIER_RULE = rule(
 	"IBC_RL_LOGIN_ID_LIMIT",
 	"IBC_RL_LOGIN_WINDOW",
@@ -69,7 +69,7 @@ export const LOGIN_IDENTIFIER_RULE = rule(
 export const PASSWORD_RESET_IP_RULE = rule(
 	"IBC_RL_RESET_IP_LIMIT",
 	"IBC_RL_RESET_WINDOW",
-	10,
+	50,
 	15 * MINUTE
 );
 export const PASSWORD_RESET_EMAIL_RULE = rule(
@@ -81,7 +81,7 @@ export const PASSWORD_RESET_EMAIL_RULE = rule(
 export const TOKEN_ACTIVATION_IP_RULE = rule(
 	"IBC_RL_ACTIVATE_IP_LIMIT",
 	"IBC_RL_ACTIVATE_WINDOW",
-	15,
+	150,
 	15 * MINUTE
 );
 export const TOKEN_ACTIVATION_TOKEN_RULE = rule(

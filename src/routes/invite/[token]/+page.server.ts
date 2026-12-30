@@ -1,3 +1,4 @@
+import { TransactionRollbackError } from "drizzle-orm";
 import type { PageServerLoad, Actions } from "./$types";
 import { validateInvitationToken, markInvitationTokenAsUsed } from "$lib/server/invitations";
 import { getUniqueUsernameForNewUser } from "$lib/server/username";
@@ -6,7 +7,7 @@ import { hash } from "argon2";
 import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
 import { db } from "$lib/server/db";
 import * as table from "$lib/server/db/schema";
-import { eq } from "drizzle-orm";
+import { emailMatches } from "$lib/server/email-match";
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	if (locals.user) {
@@ -68,7 +69,8 @@ export const actions: Actions = {
 			return fail(400, { message: "Name must be at least 2 characters long" });
 		}
 
-		if (!email || !email.includes("@")) {
+		// Same rule as the login form, so nobody can sign up with an email they can't sign in with.
+		if (email.length > 255 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
 			return fail(400, { message: "Valid email address is required" });
 		}
 
@@ -87,10 +89,7 @@ export const actions: Actions = {
 		}
 
 		try {
-			const [existingUser] = await db
-				.select()
-				.from(table.users)
-				.where(eq(table.users.email, email));
+			const [existingUser] = await db.select().from(table.users).where(emailMatches(email));
 
 			if (existingUser) {
 				return fail(400, { message: "Email address is already registered" });
@@ -127,8 +126,17 @@ export const actions: Actions = {
 				updated_at: new Date()
 			};
 
-			await db.insert(table.users).values(newUser);
-			await markInvitationTokenAsUsed(token, userId);
+			const claimed = await db
+				.transaction(async (tx) => {
+					await tx.insert(table.users).values(newUser);
+					if (await markInvitationTokenAsUsed(tx, token, userId)) return true;
+					tx.rollback();
+				})
+				.catch((err: unknown) => {
+					if (err instanceof TransactionRollbackError) return false;
+					throw err;
+				});
+			if (!claimed) return fail(400, { message: "This invitation link has already been used" });
 		} catch (error) {
 			console.error("Registration error:", error);
 			return fail(500, { message: "Failed to create account. Please try again." });

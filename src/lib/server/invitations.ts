@@ -87,14 +87,21 @@ export async function validateInvitationToken(
 	return { valid: true, invitation };
 }
 
-export async function markInvitationTokenAsUsed(token: string, usedById: string): Promise<void> {
-	await db
+/** Returns false if someone else used the link first. */
+export async function markInvitationTokenAsUsed(
+	database: Pick<typeof db, "update">,
+	token: string,
+	usedById: string
+): Promise<boolean> {
+	const claimed = await database
 		.update(table.invitationTokens)
 		.set({
 			used_at: new Date(),
 			used_by_id: usedById
 		})
-		.where(eq(table.invitationTokens.token, token));
+		.where(and(eq(table.invitationTokens.token, token), isNull(table.invitationTokens.used_at)))
+		.returning({ id: table.invitationTokens.id });
+	return claimed.length > 0;
 }
 
 export async function getInvitationsByUser(

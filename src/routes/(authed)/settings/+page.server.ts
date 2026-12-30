@@ -1,12 +1,9 @@
 import { fail, redirect } from "@sveltejs/kit";
 import { eq } from "drizzle-orm";
-import { refreshCachedUser } from "$lib/server/auth";
+import { invalidateAllSessionsForUser, refreshCachedUser } from "$lib/server/auth";
 import { db } from "$lib/server/db";
 import * as table from "$lib/server/db/schema";
 import type { Actions, PageServerLoad } from "./$types";
-import { writeFile, mkdir } from "fs/promises";
-import { existsSync } from "fs";
-import path from "path";
 import { superValidate, message, setError } from "sveltekit-superforms";
 import { zod } from "sveltekit-superforms/adapters";
 import { hash, verify } from "argon2";
@@ -51,63 +48,6 @@ export const load: PageServerLoad = async (event) => {
 };
 
 export const actions: Actions = {
-	uploadImage: async (event) => {
-		if (!event.locals.user) {
-			return fail(401, { message: "Unauthorized" });
-		}
-
-		const formData = await event.request.formData();
-		const image = formData.get("image") as File;
-
-		if (!image || !image.size) {
-			return fail(400, { message: "Please select an image to upload" });
-		}
-
-		// Validate file type
-		const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif"];
-		if (!allowedTypes.includes(image.type)) {
-			return fail(400, { message: "Please upload a valid image file (JPG, PNG, or GIF)" });
-		}
-
-		// Validate file size (5MB max)
-		const maxSize = 5 * 1024 * 1024; // 5MB
-		if (image.size > maxSize) {
-			return fail(400, { message: "Image must be smaller than 5MB" });
-		}
-
-		try {
-			// Create uploads directory if it doesn't exist
-			const uploadsDir = path.join(process.cwd(), "static/uploads");
-			if (!existsSync(uploadsDir)) {
-				await mkdir(uploadsDir, { recursive: true });
-			}
-
-			// Generate unique filename
-			const extension = path.extname(image.name);
-			const filename = `${event.locals.user.id}-${Date.now()}${extension}`;
-			const filepath = path.join(uploadsDir, filename);
-
-			// Save file
-			const buffer = Buffer.from(await image.arrayBuffer());
-			await writeFile(filepath, buffer);
-
-			// Update user record in database
-			const imagePath = `/uploads/${filename}`;
-			await db
-				.update(table.users)
-				.set({ img: imagePath })
-				.where(eq(table.users.id, event.locals.user.id));
-
-			return {
-				success: true,
-				message: "Profile image updated successfully!"
-			};
-		} catch (error) {
-			console.error("Error uploading image:", error);
-			return fail(500, { message: "Failed to upload image. Please try again." });
-		}
-	},
-
 	updateProfile: async (event) => {
 		if (!event.locals.user) {
 			return fail(401, { message: "Unauthorized" });
@@ -186,7 +126,10 @@ export const actions: Actions = {
 				})
 				.where(eq(table.users.id, event.locals.user.id));
 
-			return message(form, "Password updated successfully!");
+			// Someone who knew the old password must not stay signed in on another device.
+			await invalidateAllSessionsForUser(user.id, event.locals.session?.id);
+
+			return message(form, "Password updated. Any other devices have been signed out.");
 		} catch (error) {
 			console.error("Error updating password:", error);
 			return message(form, "Failed to update password. Please try again.", { status: 500 });

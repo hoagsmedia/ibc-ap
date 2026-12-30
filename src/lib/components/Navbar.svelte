@@ -26,6 +26,7 @@
 	import FlaskConical from "@lucide/svelte/icons/flask-conical";
 	import Beer from "@lucide/svelte/icons/beer";
 	import { navLinks, dropdownLinks } from "$lib/config/navigation";
+	import { hasSignedInHint } from "$lib/signed-in-hint";
 
 	// --- Reactive State ---
 	const pageData = $state(page);
@@ -33,6 +34,16 @@
 	const user = $derived(pageData.data.user);
 	const isAuthenticated = $derived(!!user);
 	const currentPath = $derived(pageData.url.pathname);
+
+	/** On static pages `user` is always empty, so ask the browser whether someone is signed in. */
+	let signedInHint = $state(false);
+	$effect(() => {
+		void pageData.url;
+		signedInHint = hasSignedInHint(document.cookie);
+	});
+	const accountLink = $derived(
+		signedInHint ? { href: "/dashboard", label: "Dashboard" } : { href: "/login", label: "Log in" }
+	);
 
 	/** Public nav only: signed-in members use hub/dashboard for stats, not the marketing nav. */
 	const mainNavLinks = $derived(
@@ -197,9 +208,7 @@
 						>
 					</div>
 				{:else}
-					<Button variant="ghost">
-						<a href="/login">Login</a>
-					</Button>
+					<Button variant="ghost" href={accountLink.href}>{accountLink.label}</Button>
 				{/if}
 			</div>
 		</div>
@@ -249,10 +258,10 @@
 									</div>
 								{:else}
 									<a
-										href="/login"
+										href={accountLink.href}
 										class="text-foreground hover:bg-muted flex min-w-0 flex-1 items-center justify-center rounded-lg px-3 py-2 text-base font-medium"
 									>
-										Log in
+										{accountLink.label}
 									</a>
 								{/if}
 							</div>

@@ -1,15 +1,12 @@
 import type { RequestEvent } from "@sveltejs/kit";
 import { dev } from "$app/environment";
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { sha256 } from "@oslojs/crypto/sha2";
 import { encodeBase64url, encodeHexLowerCase } from "@oslojs/encoding";
 import { db } from "$lib/server/db";
+import { SIGNED_IN_HINT_COOKIE } from "$lib/signed-in-hint";
 import { ibcDebugEnabled } from "$lib/server/ibc-debug";
-import {
-	deleteCachedJson,
-	getCachedJson,
-	setCachedJson
-} from "$lib/server/redis";
+import { deleteCachedJson, getCachedJson, setCachedJson } from "$lib/server/redis";
 import * as table from "$lib/server/db/schema";
 
 const logAuth = dev && ibcDebugEnabled();
@@ -93,7 +90,10 @@ function normalizeSessionUser(
 	};
 }
 
-function serializeSessionValidation(session: table.Session, user: SessionUser): CachedSessionValidation {
+function serializeSessionValidation(
+	session: table.Session,
+	user: SessionUser
+): CachedSessionValidation {
 	return {
 		session: {
 			id: session.id,
@@ -308,16 +308,28 @@ export async function refreshCachedUser(userId: string): Promise<void> {
 	}
 }
 
-export async function invalidateAllSessionsForUser(userId: string) {
+/** Signs the user out everywhere, except on `keepSessionId` if given (the device they are using). */
+export async function invalidateAllSessionsForUser(userId: string, keepSessionId?: string) {
 	const rows = await db
-		.select({ id: table.session.id })
-		.from(table.session)
-		.where(eq(table.session.userId, userId));
+		.delete(table.session)
+		.where(
+			and(
+				eq(table.session.userId, userId),
+				keepSessionId ? ne(table.session.id, keepSessionId) : undefined
+			)
+		)
+		.returning({ id: table.session.id });
 	await Promise.all(rows.map((row) => invalidateSessionCache(row.id)));
-	await db.delete(table.session).where(eq(table.session.userId, userId));
 }
 
 export function setSessionTokenCookie(event: RequestEvent, token: string, expires_at: Date) {
+	event.cookies.set(SIGNED_IN_HINT_COOKIE, "1", {
+		expires: expires_at,
+		path: "/",
+		httpOnly: false,
+		secure: process.env.NODE_ENV === "production",
+		sameSite: "lax"
+	});
 	event.cookies.set(sessionCookieName, token, {
 		expires: expires_at,
 		path: "/",
@@ -328,6 +340,7 @@ export function setSessionTokenCookie(event: RequestEvent, token: string, expire
 }
 
 export function deleteSessionTokenCookie(event: RequestEvent) {
+	event.cookies.delete(SIGNED_IN_HINT_COOKIE, { path: "/", httpOnly: false });
 	event.cookies.delete(sessionCookieName, {
 		path: "/",
 		httpOnly: true,

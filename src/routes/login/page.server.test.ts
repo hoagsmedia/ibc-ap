@@ -7,16 +7,18 @@ const state = vi.hoisted(() => ({
 	inserted: null as null | Record<string, unknown>
 }));
 
-vi.mock("$lib/server/db", () => ({
-	db: {
+vi.mock("$lib/server/db", () => {
+	const db = {
 		select: () => ({ from: () => ({ where: async () => (state.user ? [state.user] : []) }) }),
 		insert: () => ({
 			values: async (row: Record<string, unknown>) => {
 				state.inserted = row;
 			}
-		})
-	}
-}));
+		}),
+		transaction: async (run: (tx: unknown) => Promise<unknown>) => run(db)
+	};
+	return { db };
+});
 vi.mock("$lib/server/auth", () => ({
 	generateSessionToken: () => "synthetic-token",
 	createSession: async () => ({ expires_at: new Date() }),
@@ -27,7 +29,7 @@ vi.mock("$lib/server/invitations", () => ({
 		valid: true,
 		invitation: { inviter_name: "Synthetic Sponsor" }
 	}),
-	markInvitationTokenAsUsed: async () => {}
+	markInvitationTokenAsUsed: async () => true
 }));
 vi.mock("$lib/server/username", () => ({ getUniqueUsernameForNewUser: async () => "synthetic" }));
 

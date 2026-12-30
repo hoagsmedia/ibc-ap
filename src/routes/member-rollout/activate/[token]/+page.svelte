@@ -31,8 +31,8 @@
 				<CardHeader>
 					<CardTitle class="text-xl">Link not valid</CardTitle>
 					<CardDescription>
-						This member rollout link is invalid or expired. Ask an admin or another member to send a
-						new activation email.
+						This link is invalid, expired or already used. If you've set a password, sign in below.
+						Otherwise ask an admin or another member to send a new activation email.
 					</CardDescription>
 				</CardHeader>
 				<CardContent>

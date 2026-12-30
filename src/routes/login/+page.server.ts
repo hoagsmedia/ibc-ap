@@ -1,9 +1,10 @@
 import { verify } from "argon2";
 import { fail, redirect } from "@sveltejs/kit";
-import { eq, or } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import * as auth from "$lib/server/auth";
 import { canAccessPlatform } from "$lib/server/account-access";
 import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
+import { emailMatches } from "$lib/server/email-match";
 import { db } from "$lib/server/db";
 import * as table from "$lib/server/db/schema";
 import {
@@ -37,7 +38,8 @@ export const load: PageServerLoad = async (event) => {
 export const actions: Actions = {
 	login: async (event) => {
 		const formData = await event.request.formData();
-		const emailOrUsername = formData.get("email");
+		const typed = formData.get("email");
+		const emailOrUsername = typeof typed === "string" ? typed.trim() : typed;
 		const password = formData.get("password");
 
 		if (!validateEmailOrUsername(emailOrUsername)) {
@@ -57,7 +59,7 @@ export const actions: Actions = {
 			{ scope: "login:ip", identifier: getClientIp(event), rule: LOGIN_IP_RULE },
 			{
 				scope: "login:id",
-				identifier: normalizeIdentifier(emailOrUsername as string),
+				identifier: normalizeIdentifier(emailOrUsername),
 				rule: LOGIN_IDENTIFIER_RULE
 			}
 		]);
@@ -69,13 +71,15 @@ export const actions: Actions = {
 			.select()
 			.from(table.users)
 			.where(
-				or(
-					eq(table.users.email, emailOrUsername as string),
-					eq(table.users.username, emailOrUsername as string)
-				)
+				emailOrUsername.includes("@")
+					? emailMatches(emailOrUsername)
+					: sql`lower(${table.users.username}) = ${emailOrUsername.toLowerCase()}`
 			);
 
-		const existingUser = results.at(0);
+		// If two accounts differ only by capitals, the one typed exactly wins.
+		const existingUser =
+			results.find((u) => u.email === emailOrUsername || u.username === emailOrUsername) ??
+			results.at(0);
 		if (!existingUser) {
 			return fail(400, { message: "Incorrect email or password" });
 		}
@@ -118,7 +122,7 @@ function validateEmailOrUsername(input: unknown): input is string {
 	if (typeof input !== "string" || input.length < 1 || input.length > 255) return false;
 	if (input.includes("@")) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input);
 	// Username: alphanumeric, underscore, 1–64 chars
-	return /^[a-zA-Z0-9_]{1,64}$/.test(input.trim());
+	return /^[a-zA-Z0-9_]{1,64}$/.test(input);
 }
 
 function validatePassword(password: unknown): password is string {
