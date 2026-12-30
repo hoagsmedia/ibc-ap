@@ -20,11 +20,10 @@ Non-admins also need an active website account (`account_active`) to sign in.
 - **History** (`/history`): club history and key milestones.
 - **Founders Day** (`/founders-day`): the tradition, 2013 and 2014 celebrations with videos and
   poems, plus the Knox poem and original script pages.
-- **Members** (`/members`): headline roster counts only. The figures are maintained by hand in
-  `src/lib/config/members-public-stats.ts`.
-- **Events** (`/events`): upcoming and past public events, from an exported snapshot.
-- **IBC Stats** (`/stats`): beer totals and keg credits, from an exported snapshot. Surnames are
-  left out.
+- **Members** (`/members`): three member counts, read from the database when the site is built.
+- **Events** (`/events`): upcoming and past public events, read when the site is built.
+- **IBC Stats** (`/stats`): beer totals and keg credits, read when the site is built. Surnames are
+  removed before the page is made.
 - **Fun** (`/fun`): word, quote, and history event of the day; beer trivia; a term-matching game.
 - **Gallery** (`/gallery`): travel photos with a full-size carousel. Titles and dates come from the
   file names in `static/banner-travel/`.
@@ -88,8 +87,9 @@ Non-admins also need an active website account (`account_active`) to sign in.
 
 - Redis caching for sessions, directory searches, and stats; the site falls back to the database if
   Redis is unavailable.
-- Snapshot export scripts for the public events and stats pages (`pnpm db:export:events`,
-  `pnpm db:export:stats`). Live changes do not reach those pages until a new export is deployed.
+- Automatic rebuilds: changing public events, keg stats, or anything that moves a member count calls
+  a Vercel deploy hook (`EVENTS_DEPLOY_HOOK_URL`), so public pages update without visitors ever using
+  the database. See `DEPLOYMENT.md`.
 - Email through Resend, image storage through UploadThing, and hosting and analytics on Vercel.
 - An offline [profile reconciliation dry run](profile-reconciliation.md).
 
