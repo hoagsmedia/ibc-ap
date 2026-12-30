@@ -19,9 +19,15 @@
 		</p>
 		<p class="text-muted-foreground mx-auto mt-4 max-w-2xl text-sm">
 			Members: sign in and open <span class="text-foreground font-medium">Events</span> in the member
-			hub to see members-only listings and live data.
+			hub to see members-only events too.
 		</p>
 	</div>
 
-	<EventBrowseSections events={data.events} />
+	{#if data.loadFailed}
+		<p role="alert" class="text-muted-foreground text-center text-lg">
+			We couldn't load events right now. Please try again in a few minutes.
+		</p>
+	{:else}
+		<EventBrowseSections events={data.events} />
+	{/if}
 </div>

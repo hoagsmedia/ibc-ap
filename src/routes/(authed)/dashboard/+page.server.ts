@@ -17,6 +17,7 @@ import {
 import { fail, redirect } from "@sveltejs/kit";
 import { db } from "$lib/server/db";
 import { getDashboardClubStats } from "$lib/server/dashboard-club-stats-cache";
+import { clubNow } from "$lib/event-dates";
 import { events, users, type Event } from "$lib/server/db/schema";
 import { ibcDebugEnabled } from "$lib/server/ibc-debug";
 import { canAccessPlatform } from "$lib/server/account-access";
@@ -229,7 +230,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			: cached.eventsThisMonthGuest
 		: 0;
 
-	const startOfToday = new Date();
+	const startOfToday = clubNow();
 	startOfToday.setUTCHours(0, 0, 0, 0);
 
 	const membersOnlyVisibility = canViewMemberEvents ? undefined : eq(events.members_only, false);

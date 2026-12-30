@@ -1,10 +1,34 @@
-import { publishedPublicEventsFromSnapshot } from "$lib/events-public-snapshot.js";
-import eventsPublicSnapshot from "$lib/data/events-public.json";
+import { db } from "$lib/server/db/index.js";
+import { events } from "$lib/server/db/schema.js";
+import { and, desc, eq, isNotNull } from "drizzle-orm";
 import type { PageServerLoad } from "./$types.js";
 
-/** Public marketing page — published events from the static snapshot (same data unauthenticated users always saw). */
+/** Public page: published events that aren't members-only, and only the fields the page shows. */
 export const load: PageServerLoad = async () => {
-	return {
-		events: publishedPublicEventsFromSnapshot(eventsPublicSnapshot)
-	};
+	try {
+		const publicEvents = await db
+			.select({
+				id: events.id,
+				img: events.img,
+				title: events.title,
+				description: events.description,
+				content: events.content,
+				event_date: events.event_date,
+				location: events.location,
+				members_only: events.members_only
+			})
+			.from(events)
+			.where(
+				and(
+					eq(events.is_published, 1),
+					isNotNull(events.event_date),
+					eq(events.members_only, false)
+				)
+			)
+			.orderBy(desc(events.event_date));
+		return { events: publicEvents, loadFailed: false };
+	} catch (err) {
+		console.error("Could not load public events:", err);
+		return { events: [], loadFailed: true };
+	}
 };

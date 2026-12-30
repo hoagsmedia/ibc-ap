@@ -2,9 +2,15 @@
 	import * as Card from "$lib/components/ui/card/index.js";
 	import { Badge } from "$lib/components/ui/badge/index.js";
 	import { Calendar, MapPin, Clock } from "@lucide/svelte";
+	import { formatEventDate, formatEventTime, hasEventStarted } from "$lib/event-dates.js";
 	import type { Event } from "$lib/server/db/schema.js";
 
-	let { events, showAccessLegend = false }: { events: Event[]; showAccessLegend?: boolean } =
+	type ListedEvent = Pick<
+		Event,
+		"id" | "img" | "title" | "description" | "content" | "event_date" | "location" | "members_only"
+	>;
+
+	let { events, showAccessLegend = false }: { events: ListedEvent[]; showAccessLegend?: boolean } =
 		$props();
 
 	/** Public / open events — cool accent. Members-only — warm accent. */
@@ -15,41 +21,14 @@
 		return "rounded-xl border-2 border-sky-500/40 bg-card shadow-sm ring-1 ring-sky-500/15 transition-shadow hover:shadow-md dark:border-sky-400/35 dark:ring-sky-400/10";
 	}
 
-	function formatDate(date: Date | null) {
-		if (!date) return "No date set";
-		return new Intl.DateTimeFormat("en-US", {
-			year: "numeric",
-			month: "long",
-			day: "numeric"
-		}).format(date);
-	}
-
-	function formatTime(date: Date | null) {
-		if (!date) return "";
-		return new Intl.DateTimeFormat("en-US", {
-			hour: "2-digit",
-			minute: "2-digit"
-		}).format(date);
-	}
-
-	function isUpcoming(date: Date | null) {
-		if (!date) return false;
-		return date > new Date();
-	}
-
-	function isPast(date: Date | null) {
-		if (!date) return false;
-		return date < new Date();
-	}
-
 	const upcomingEvents = $derived(
 		events
-			.filter((event) => event.event_date && isUpcoming(event.event_date))
+			.filter((event) => event.event_date && !hasEventStarted(event.event_date))
 			.sort((a, b) => new Date(a.event_date!).getTime() - new Date(b.event_date!).getTime())
 	);
 	const pastEvents = $derived(
 		events
-			.filter((event) => event.event_date && isPast(event.event_date))
+			.filter((event) => event.event_date && hasEventStarted(event.event_date))
 			.sort((a, b) => new Date(b.event_date!).getTime() - new Date(a.event_date!).getTime())
 	);
 </script>
@@ -126,14 +105,14 @@
 						</Card.Header>
 						<Card.Content class="flex-1">
 							<div class="space-y-3">
-								<div class="flex items-center gap-3 text-sm">
-									<Calendar class="text-primary h-4 w-4" />
-									<span class="font-medium">{formatDate(event.event_date)}</span>
-								</div>
-								{#if formatTime(event.event_date)}
+								{#if event.event_date}
+									<div class="flex items-center gap-3 text-sm">
+										<Calendar class="text-primary h-4 w-4" />
+										<span class="font-medium">{formatEventDate(event.event_date)}</span>
+									</div>
 									<div class="flex items-center gap-3 text-sm">
 										<Clock class="text-primary h-4 w-4" />
-										<span>{formatTime(event.event_date)}</span>
+										<span>{formatEventTime(event.event_date)}</span>
 									</div>
 								{/if}
 								{#if event.location}
@@ -191,7 +170,7 @@
 								{#if event.event_date}
 									<div class="text-muted-foreground flex items-center gap-2 text-sm">
 										<Calendar class="h-4 w-4" />
-										{formatDate(event.event_date)}
+										{formatEventDate(event.event_date)}
 									</div>
 								{/if}
 								{#if event.location}

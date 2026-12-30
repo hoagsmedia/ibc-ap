@@ -50,6 +50,7 @@
 		inviteRowIdleClass,
 		inviteRowShellClass
 	} from "$lib/dashboard-hub-classes";
+	import { eventCalendarDay } from "$lib/event-dates";
 	import { formatDate } from "$lib/utils";
 	import type { DateValue } from "@internationalized/date";
 	import { toast } from "svelte-sonner";
@@ -1305,7 +1306,7 @@
 												class="dark:text-muted-foreground flex w-full min-w-0 items-center justify-center px-2 py-2 text-xs text-white/88 tabular-nums sm:px-3"
 											>
 												<span class="block w-full truncate text-center">
-													{ev.event_date ? formatDate(new Date(ev.event_date)) : "—"}
+													{ev.event_date ? formatDate(eventCalendarDay(ev.event_date)) : "—"}
 												</span>
 											</div>
 											<div

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { formatEventDate, formatEventTime } from "$lib/event-dates.js";
 	import * as Dialog from "$lib/components/ui/dialog/index.js";
 	import { Button } from "$lib/components/ui/button/index.js";
 	import {
@@ -19,17 +20,6 @@
 	let loadingStates = $state<Record<string, boolean>>({});
 	let deleteLoadingStates = $state<Record<string, boolean>>({});
 	let eventToDelete = $state<string | null>(null);
-
-	function formatDate(date: Date | null) {
-		if (!date) return "No date set";
-		return new Intl.DateTimeFormat("en-US", {
-			year: "numeric",
-			month: "long",
-			day: "numeric",
-			hour: "2-digit",
-			minute: "2-digit"
-		}).format(date);
-	}
 </script>
 
 <svelte:head>
@@ -155,7 +145,7 @@
 							{#if event.event_date}
 								<div class="flex items-center gap-2">
 									<Calendar class="h-4 w-4" />
-									{formatDate(event.event_date)}
+									{formatEventDate(event.event_date)} at {formatEventTime(event.event_date)}
 								</div>
 							{/if}
 							{#if event.location}
