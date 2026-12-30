@@ -3,6 +3,7 @@ import { superValidate } from "sveltekit-superforms";
 import { zod } from "sveltekit-superforms/adapters";
 import { z } from "zod";
 import { requireAdmin } from "$lib/server/authz";
+import { rebuildPublicPages } from "$lib/server/public-site";
 import { db } from "$lib/server/db/index.js";
 import { statsBeerConsumed } from "$lib/server/db/schema.js";
 import { parseOptionalDate } from "$lib/server/stats-form.js";
@@ -59,6 +60,6 @@ export const actions: Actions = {
 			console.error(e);
 			return fail(500, { form, message: "Could not save (duplicate keg #?)" });
 		}
-		throw redirect(303, "/admin/stats/beer-consumed");
+		throw redirect(303, `/admin/stats/beer-consumed?publicPage=${await rebuildPublicPages()}`);
 	}
 };

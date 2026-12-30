@@ -2,7 +2,7 @@ import { createUploadthing, UTApi, UTFiles } from "uploadthing/server";
 import type { FileRouter } from "uploadthing/server";
 import { eq } from "drizzle-orm";
 import { refreshCachedUser } from "$lib/server/auth";
-import { isPublicEvent, rebuildPublicEvents } from "./public-events";
+import { isPublicEvent, rebuildPublicPages } from "./public-site";
 import { db } from "./db";
 import { users, events } from "./db/schema";
 import { fileKeyFromUploadThingUrl } from "./uploadthing-files";
@@ -349,7 +349,7 @@ export const ourFileRouter = {
 					})
 					.where(eq(events.id, metadata.eventId))
 					.returning();
-				if (isPublicEvent(updated)) await rebuildPublicEvents();
+				if (isPublicEvent(updated)) await rebuildPublicPages();
 				await deleteOldUploadThingFileIfPresent(metadata.currentImageKey);
 			} catch (error) {
 				console.error("Failed to update event image:", error);

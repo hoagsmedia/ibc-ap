@@ -5,9 +5,9 @@ const { rebuild, rows } = vi.hoisted(() => ({
 	rebuild: vi.fn(),
 	rows: { before: [] as unknown[], after: [] as unknown[] }
 }));
-vi.mock("$lib/server/public-events", async (original) => ({
-	...(await original<typeof import("$lib/server/public-events")>()),
-	rebuildPublicEvents: rebuild
+vi.mock("$lib/server/public-site", async (original) => ({
+	...(await original<typeof import("$lib/server/public-site")>()),
+	rebuildPublicPages: rebuild
 }));
 vi.mock("uploadthing/server", () => ({ UTApi: class {} }));
 vi.mock("$lib/server/db/index.js", () => {

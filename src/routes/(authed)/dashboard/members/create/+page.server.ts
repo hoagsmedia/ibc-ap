@@ -4,6 +4,7 @@ import { zod } from "sveltekit-superforms/adapters";
 import { hash } from "argon2";
 import { encodeBase32LowerCase } from "@oslojs/encoding";
 import { sql } from "drizzle-orm";
+import { rebuildPublicPages } from "$lib/server/public-site";
 import { db } from "$lib/server/db";
 import { users } from "$lib/server/db/schema";
 import { getMbrConflictMessage } from "$lib/server/mbr-uniqueness";
@@ -101,6 +102,7 @@ export const actions: Actions = {
 			});
 		}
 
+		await rebuildPublicPages();
 		throw redirect(303, `/members/${userId}/edit`);
 	}
 };

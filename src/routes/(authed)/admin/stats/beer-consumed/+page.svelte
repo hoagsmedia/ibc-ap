@@ -5,9 +5,10 @@
 	import { Button } from "$lib/components/ui/button/index.js";
 	import * as Table from "$lib/components/ui/table/index.js";
 	import { ArrowLeft, Plus, Trash2, Pencil, Loader2 } from "@lucide/svelte";
-	import type { PageData } from "./$types.js";
+	import PublicPageNotice from "$lib/components/admin/PublicPageNotice.svelte";
+	import type { ActionData, PageData } from "./$types.js";
 
-	const { data }: { data: PageData } = $props();
+	const { data, form }: { data: PageData; form: ActionData } = $props();
 
 	let rowToDelete = $state<string | null>(null);
 	let deleteLoading = $state(false);
@@ -54,6 +55,8 @@
 			</Button>
 		</div>
 	</div>
+
+	<PublicPageNotice {form} />
 
 	<div class="ibc-hub-surface overflow-hidden">
 		<Table.Root class="border-separate border-spacing-0">

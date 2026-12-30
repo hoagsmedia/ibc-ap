@@ -1,5 +1,6 @@
 import { fail } from "@sveltejs/kit";
 import { requireAdmin } from "$lib/server/authz";
+import { rebuildPublicPages, rebuildPublicPagesAction } from "$lib/server/public-site";
 import { db } from "$lib/server/db/index.js";
 import { statsBeerConsumed } from "$lib/server/db/schema.js";
 import { asc, count, eq } from "drizzle-orm";
@@ -27,6 +28,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 };
 
 export const actions: Actions = {
+	rebuildPublicPage: rebuildPublicPagesAction,
+
 	delete: async ({ request, locals }) => {
 		if (!locals.user || locals.user.role !== "admin") return fail(403, { message: "Forbidden" });
 		const data = await request.formData();
@@ -38,6 +41,6 @@ export const actions: Actions = {
 			console.error(e);
 			return fail(500, { message: "Delete failed" });
 		}
-		return { success: true };
+		return { success: true, publicPage: await rebuildPublicPages() };
 	}
 };

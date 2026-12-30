@@ -8,7 +8,7 @@ export const prerender = true;
 
 /**
  * Published events that aren't members-only, and only the fields the page shows. Admin changes
- * start a new build (`$lib/server/public-events`). If this query fails the build fails, which
+ * start a new build (`$lib/server/public-site`). If this query fails the build fails, which
  * leaves the previous page up.
  */
 export const load: PageServerLoad = async () => {

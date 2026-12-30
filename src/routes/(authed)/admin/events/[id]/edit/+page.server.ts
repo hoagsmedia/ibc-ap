@@ -5,7 +5,7 @@ import { z } from "zod";
 import { UTApi } from "uploadthing/server";
 import { db } from "$lib/server/db/index.js";
 import { events } from "$lib/server/db/schema.js";
-import { isPublicEvent, rebuildPublicEvents } from "$lib/server/public-events";
+import { isPublicEvent, rebuildPublicPages } from "$lib/server/public-site";
 import { fileKeyFromUploadThingUrl } from "$lib/server/uploadthing-files";
 import { eq } from "drizzle-orm";
 import type { PageServerLoad, Actions } from "./$types.js";
@@ -109,7 +109,7 @@ export const actions: Actions = {
 			return fail(500, { form, message: "Failed to update event" });
 		}
 
-		const publicPage = affectsPublicPage ? await rebuildPublicEvents() : null;
+		const publicPage = affectsPublicPage ? await rebuildPublicPages() : null;
 		throw redirect(302, publicPage ? `/admin/events?publicPage=${publicPage}` : "/admin/events");
 	}
 };

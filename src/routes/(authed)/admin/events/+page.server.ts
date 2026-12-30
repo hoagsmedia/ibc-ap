@@ -4,7 +4,7 @@ import { events } from '$lib/server/db/schema.js';
 import { desc, eq } from 'drizzle-orm';
 import type { PageServerLoad, Actions } from './$types.js';
 import { isAdmin, requireAdmin, requireUser } from '$lib/server/authz';
-import { isPublicEvent, rebuildPublicEvents } from '$lib/server/public-events';
+import { isPublicEvent, rebuildPublicPages, rebuildPublicPagesAction } from '$lib/server/public-site';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	requireAdmin(locals);
@@ -17,13 +17,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 };
 
 export const actions: Actions = {
-	/** Retry for when a rebuild didn't start. */
-	rebuildPublicPage: async ({ locals }) => {
-		if (!isAdmin(requireUser(locals))) {
-			return fail(403, { message: 'Forbidden' });
-		}
-		return { success: true, publicPage: await rebuildPublicEvents() };
-	},
+	rebuildPublicPage: rebuildPublicPagesAction,
 
 	delete: async ({ request, locals }) => {
 		const user = requireUser(locals);
@@ -42,7 +36,7 @@ export const actions: Actions = {
 			const [deleted] = await db.delete(events).where(eq(events.id, eventId)).returning();
 			return {
 				success: true,
-				publicPage: isPublicEvent(deleted) ? await rebuildPublicEvents() : undefined
+				publicPage: isPublicEvent(deleted) ? await rebuildPublicPages() : undefined
 			};
 		} catch (error) {
 			console.error('Error deleting event:', error);
@@ -78,7 +72,7 @@ export const actions: Actions = {
 			const affectsPublicPage = updated && isPublicEvent({ ...updated, is_published: 1 });
 			return {
 				success: true,
-				publicPage: affectsPublicPage ? await rebuildPublicEvents() : undefined
+				publicPage: affectsPublicPage ? await rebuildPublicPages() : undefined
 			};
 		} catch (error) {
 			console.error('Error toggling event publication status:', error);

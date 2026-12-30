@@ -1,17 +1,15 @@
-import { describe, expect, it } from "vitest";
-import { statsPublicMemberLabel } from "./stats-public-privacy.js";
+import { expect, it } from "vitest";
+import { statsPublicMemberLabel } from "./stats-public-privacy";
 
-describe("statsPublicMemberLabel", () => {
-	it("drops the last name", () => {
-		expect(statsPublicMemberLabel("Jeff Wilkens")).toBe("Jeff");
-		expect(statsPublicMemberLabel("Steve Farguson")).toBe("Steve");
-	});
-
-	it("keeps a single token", () => {
-		expect(statsPublicMemberLabel("Madonna")).toBe("Madonna");
-	});
-
-	it("handles multiple given names", () => {
-		expect(statsPublicMemberLabel("Mary Jane Watson")).toBe("Mary Jane");
-	});
-});
+it.each([
+	["Sample Surname", "Sample"],
+	["Mary Ann Surname", "Mary Ann"],
+	["Sample Surname Jr", "Sample"],
+	["Sample Surname, Jr.", "Sample"],
+	["Sample Surname III", "Sample"],
+	["Sample Surname #123-1Nov17", "Sample"],
+	["  Sample   Surname ", "Sample"],
+	["Sample", "Sample"],
+	["Sample #12", "Sample"],
+	["", ""]
+])("%s becomes %s", (label, shown) => expect(statsPublicMemberLabel(label)).toBe(shown));

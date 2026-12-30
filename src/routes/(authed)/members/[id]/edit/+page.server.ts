@@ -1,6 +1,7 @@
 import type { Actions, PageServerLoad } from "./$types";
 import { error, fail, isRedirect, redirect } from "@sveltejs/kit";
 import { invalidateAllSessionsForUser, refreshCachedUser } from "$lib/server/auth";
+import { publicMemberKey, rebuildPublicPages } from "$lib/server/public-site";
 import { db } from "$lib/server/db";
 import { users } from "$lib/server/db/schema";
 import { getMemberById, isMemberRecordId } from "$lib/server/member-lookup";
@@ -163,6 +164,7 @@ export const actions: Actions = {
 
 			if (!updated.length) return fail(500, { form, message: "Failed to update member" });
 			await refreshCachedUser(id);
+			if (publicMemberKey(member) !== publicMemberKey(updated[0])) await rebuildPublicPages();
 			throw redirect(303, `/members/${updated[0].id}/edit`);
 		} catch (err) {
 			if (isRedirect(err)) throw err;
@@ -204,6 +206,7 @@ export const actions: Actions = {
 			console.error("Error deleting member:", err);
 			return fail(500, { message: "Failed to delete member" });
 		}
+		if (member.role !== "guest") await rebuildPublicPages();
 		throw redirect(302, "/dashboard/members");
 	},
 

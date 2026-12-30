@@ -1,6 +1,7 @@
 import type { Actions, PageServerLoad } from "./$types";
 import { error, fail, redirect } from "@sveltejs/kit";
 import { refreshCachedUser } from "$lib/server/auth";
+import { rebuildPublicPages } from "$lib/server/public-site";
 import { db } from "$lib/server/db";
 import { users } from "$lib/server/db/schema";
 import { getMbrConflictMessage } from "$lib/server/mbr-uniqueness";
@@ -82,6 +83,7 @@ export const actions: Actions = {
 			})
 			.where(eq(users.id, userId));
 		await refreshCachedUser(userId);
+		await rebuildPublicPages();
 
 		let message = `${member.name} is now member #${mbr}.`;
 		const email = member.email?.trim();

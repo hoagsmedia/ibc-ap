@@ -18,13 +18,7 @@
 	<div class="mb-8 flex flex-col gap-2">
 		<h1 class="text-3xl font-bold">Members</h1>
 		<p class="text-muted-foreground max-w-2xl text-pretty">
-			{#if data.isAuthenticated}
-				A quick <strong class="text-foreground font-semibold">public-style snapshot</strong> of the club
-				roster—this page does not query the database. Search, emails, and profile tools live in your
-				<strong class="text-foreground font-semibold">member hub directory</strong>.
-			{:else}
-				A quick snapshot of the club roster. Sign in to open the searchable directory in the member hub.
-			{/if}
+			A quick snapshot of the club roster. The searchable directory is in the member hub.
 		</p>
 	</div>
 
@@ -58,33 +52,16 @@
 		</Card.Root>
 	</div>
 
-	{#if !data.isAuthenticated}
-		<Card.Root class="border-primary/30 bg-muted/30">
-			<Card.Header>
-				<Card.Title>Already a member?</Card.Title>
-				<Card.Description>
-					Sign in with your club account to open the hub and full member directory.
-				</Card.Description>
-			</Card.Header>
-			<Card.Footer class="gap-2">
-				<Button href="/login">Sign in</Button>
-				<Button variant="outline" href="/">Back to home</Button>
-			</Card.Footer>
-		</Card.Root>
-	{:else}
-		<Card.Root class="border-primary/30 bg-muted/30">
-			<Card.Header>
-				<Card.Title>Full roster &amp; search</Card.Title>
-				<Card.Description>
-					Open the directory in the member hub for the live list, search, and profile links (same tools
-					as before—just not on this public-style page).
-				</Card.Description>
-			</Card.Header>
-			<Card.Footer class="flex flex-wrap gap-2">
-				<Button href="/dashboard/members">Member directory</Button>
-				<Button variant="outline" href="/dashboard">Dashboard</Button>
-				<Button variant="outline" href="/">Main site</Button>
-			</Card.Footer>
-		</Card.Root>
-	{/if}
+	<Card.Root class="border-primary/30 bg-muted/30">
+		<Card.Header>
+			<Card.Title>Already a member?</Card.Title>
+			<Card.Description>
+				Sign in with your club account to open the hub and full member directory.
+			</Card.Description>
+		</Card.Header>
+		<Card.Footer class="flex flex-wrap gap-2">
+			<Button href="/dashboard/members">Member directory</Button>
+			<Button variant="outline" href="/">Back to home</Button>
+		</Card.Footer>
+	</Card.Root>
 </div>

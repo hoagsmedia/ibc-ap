@@ -12,16 +12,10 @@
 	import { Badge } from "$lib/components/ui/badge/index.js";
 	import { Plus, Calendar, MapPin, Edit, Trash2, Eye, EyeOff, Loader2 } from "@lucide/svelte";
 	import { enhance } from "$app/forms";
-	import { page } from "$app/state";
-	import * as Alert from "$lib/components/ui/alert/index.js";
+	import PublicPageNotice from "$lib/components/admin/PublicPageNotice.svelte";
 	import type { ActionData, PageData } from "./$types.js";
 
 	const { data, form }: { data: PageData; form: ActionData } = $props();
-
-	// Set by the actions here, or passed along when the create and edit pages redirect back.
-	const publicPage = $derived(
-		form && "publicPage" in form ? form.publicPage : page.url.searchParams.get("publicPage")
-	);
 
 	// Track loading states for each event's publish/unpublish action
 	let loadingStates = $state<Record<string, boolean>>({});
@@ -45,22 +39,7 @@
 		</Button>
 	</div>
 
-	{#if publicPage === "updating"}
-		<Alert.Root class="mb-6">
-			<Alert.Title>Saved</Alert.Title>
-			<Alert.Description>The public Events page will update in a few minutes.</Alert.Description>
-		</Alert.Root>
-	{:else if publicPage === "failed"}
-		<Alert.Root variant="destructive" class="mb-6">
-			<Alert.Title>Saved, but the public Events page wasn't updated</Alert.Title>
-			<Alert.Description>
-				<p>Visitors still see the old version.</p>
-				<form method="POST" action="?/rebuildPublicPage" class="mt-2" use:enhance>
-					<Button type="submit" variant="outline" size="sm">Try again</Button>
-				</form>
-			</Alert.Description>
-		</Alert.Root>
-	{/if}
+	<PublicPageNotice {form} class="mb-6" />
 
 	{#if data.events.length === 0}
 		<Card>

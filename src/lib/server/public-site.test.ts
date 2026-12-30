@@ -4,7 +4,12 @@ const env = vi.hoisted((): Record<string, string | undefined> => ({}));
 vi.mock("$env/dynamic/private", () => ({ env }));
 vi.mock("$app/environment", () => ({ dev: false }));
 
-import { isPublicEvent, rebuildPublicEvents } from "./public-events";
+import {
+	isPublicEvent,
+	publicMemberKey,
+	rebuildPublicPages,
+	rebuildPublicPagesAction
+} from "./public-site";
 
 const HOOK = "https://hooks.test/secret-token";
 const fetchMock = vi.fn();
@@ -32,7 +37,7 @@ it("counts only published, dated events that aren't members-only as public", () 
 
 it("asks Vercel for one build", async () => {
 	fetchMock.mockResolvedValue(new Response(null, { status: 201 }));
-	expect(await rebuildPublicEvents()).toBe("updating");
+	expect(await rebuildPublicPages()).toBe("updating");
 	expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
 		HOOK,
 		expect.objectContaining({ method: "POST" })
@@ -41,11 +46,27 @@ it("asks Vercel for one build", async () => {
 
 it("reports a failure without throwing or logging the secret URL", async () => {
 	fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
-	expect(await rebuildPublicEvents()).toBe("failed");
+	expect(await rebuildPublicPages()).toBe("failed");
 	fetchMock.mockRejectedValueOnce(new Error(`could not reach ${HOOK}`));
-	expect(await rebuildPublicEvents()).toBe("failed");
+	expect(await rebuildPublicPages()).toBe("failed");
 	env.EVENTS_DEPLOY_HOOK_URL = "";
-	expect(await rebuildPublicEvents()).toBe("failed");
+	expect(await rebuildPublicPages()).toBe("failed");
 	expect(fetchMock).toHaveBeenCalledTimes(2);
 	expect(JSON.stringify(logged.mock.calls)).not.toContain("secret-token");
+});
+
+it("notices only the member changes that move a public count", () => {
+	const member = { role: "member" as const, mbr: 5, test_passed: new Date(1) };
+	const key = publicMemberKey(member);
+	expect(publicMemberKey({ ...member, mbr: 6, test_passed: new Date(2) })).toBe(key);
+	expect(publicMemberKey({ ...member, role: "admin" })).toBe(key);
+	expect(publicMemberKey({ ...member, mbr: 0 })).not.toBe(key);
+	expect(publicMemberKey({ ...member, test_passed: null })).not.toBe(key);
+	expect(publicMemberKey({ ...member, role: "guest" })).not.toBe(key);
+});
+
+it("lets only admins retry a rebuild", async () => {
+	const member = { locals: { user: { id: "m", role: "member" } } } as never;
+	expect(await rebuildPublicPagesAction(member)).toMatchObject({ status: 403 });
+	expect(fetchMock).not.toHaveBeenCalled();
 });

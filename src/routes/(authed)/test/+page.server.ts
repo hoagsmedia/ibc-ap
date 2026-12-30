@@ -2,6 +2,7 @@ import type { PageServerLoad, Actions } from "./$types";
 import { fail, redirect } from "@sveltejs/kit";
 import { requireUser } from "$lib/server/authz";
 import { refreshCachedUser } from "$lib/server/auth";
+import { rebuildPublicPages } from "$lib/server/public-site";
 import { db } from "$lib/server/db";
 import { users } from "$lib/server/db/schema";
 import { canTakeIbcTest, requiresIbcTest } from "$lib/ibc-test";
@@ -87,6 +88,8 @@ export const actions: Actions = {
 					.where(eq(users.id, locals.user.id));
 
 				await refreshCachedUser(locals.user.id);
+				// Guests aren't in the public member counts until an admin approves them.
+				if (locals.user.role !== "guest") await rebuildPublicPages();
 
 				// Update the locals.user for immediate reflection
 				locals.user.test_passed = testPassedDate;
