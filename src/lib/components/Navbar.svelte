@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TextSizeToggle from "$lib/components/TextSizeToggle.svelte";
 	import { page } from "$app/state";
 	import { enhance } from "$app/forms";
 	import * as NavigationMenu from "$lib/components/ui/navigation-menu/index.js";
@@ -102,7 +103,7 @@
 		<!--
 			Center column is `auto` so it keeps the nav's intrinsic width (equal `1fr` columns use minmax(0,1fr) and clip).
 		-->
-		<div class="hidden h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 md:grid">
+		<div class="hidden h-full w-full grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 lg:grid">
 			<div class="flex min-w-0 items-center justify-self-start">
 				<a href="/" class="flex shrink-0 items-center" aria-label="Island Beer Club home">
 					<img
@@ -147,6 +148,9 @@
 							</NavigationMenu.Content>
 						</NavigationMenu.Item>
 						<NavigationMenu.Item>
+							<TextSizeToggle />
+						</NavigationMenu.Item>
+						<NavigationMenu.Item>
 							<Button onclick={toggleMode} variant="outline" size="icon">
 								<SunIcon
 									class="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"
@@ -182,16 +186,16 @@
 									<DropdownMenu.Separator />
 									<DropdownMenu.Label>Admin</DropdownMenu.Label>
 									<DropdownMenu.Item>
-										<a href="/admin/events" class="w-full">Manage Events</a>
+										<a href="/admin/events" class="w-full">Manage events</a>
 									</DropdownMenu.Item>
 									<DropdownMenu.Item>
-										<a href="/admin/stats/beer-consumed" class="w-full">Manage Beer Consumed</a>
+										<a href="/admin/stats/beer-consumed" class="w-full">Manage kegs</a>
 									</DropdownMenu.Item>
 									<DropdownMenu.Item>
-										<a href="/admin/stats/keg-credits" class="w-full">Manage Keg Credits</a>
+										<a href="/admin/stats/keg-credits" class="w-full">Manage keg credits</a>
 									</DropdownMenu.Item>
 									<DropdownMenu.Item>
-										<a href="/dashboard/members" class="w-full">Manage Members</a>
+										<a href="/dashboard/members" class="w-full">Manage members</a>
 									</DropdownMenu.Item>
 								{/if}
 								<DropdownMenu.Separator />
@@ -214,7 +218,7 @@
 		</div>
 
 		<!-- Mobile Navigation -->
-		<div class="flex w-full items-center md:hidden">
+		<div class="flex w-full items-center lg:hidden">
 			<a href="/" class="flex items-center" aria-label="Island Beer Club home">
 				<img
 					src="/logo-ibc.webp"
@@ -230,9 +234,9 @@
 				<Sheet.Root bind:open={isOpen}>
 					<Sheet.Trigger>
 						{#snippet child({ props })}
-							<Button {...props} class="mr-7" variant="ghost" size="icon">
-								<Menu class=" size-7 " />
-								<span class="sr-only">Toggle Menu</span>
+							<Button {...props} class="mr-4 px-3" variant="ghost">
+								<Menu class="size-7" />
+								Menu
 							</Button>
 						{/snippet}
 					</Sheet.Trigger>
@@ -265,6 +269,7 @@
 									</a>
 								{/if}
 							</div>
+							<TextSizeToggle showLabel class="mt-3 w-full" />
 							<Separator class="my-3" />
 						</Sheet.Header>
 						<nav
@@ -317,7 +322,7 @@
 													{@const MoreIcon = mobileSheetIcons[link.href]}
 													<a
 														href={link.href}
-														class="hover:bg-muted flex w-full min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-[0.95rem] font-medium {isActive(
+														class="hover:bg-muted flex w-full min-w-0 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {isActive(
 															link.href
 														)
 															? 'bg-primary/10 text-primary'

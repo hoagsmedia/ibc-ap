@@ -1,32 +1,23 @@
 import { z } from "zod";
 import { PASSWORD_MAX_LENGTH } from "$lib/password-limits";
 
+/** Blank fields are saved as null, and come back to the form as null, so both must be accepted. */
+const optionalText = z
+	.string()
+	.nullish()
+	.transform((val) => val?.trim() || null);
+
 export const profileSchema = z.object({
 	name: z
 		.string()
 		.min(2, "Name must be at least 2 characters")
 		.max(100, "Name must be less than 100 characters")
 		.trim(),
-	phone: z
-		.string()
-		.optional()
-		.transform((val) => (val?.trim() === "" ? null : val?.trim())),
-	address: z
-		.string()
-		.optional()
-		.transform((val) => (val?.trim() === "" ? null : val?.trim())),
-	bio: z
-		.string()
-		.optional()
-		.transform((val) => (val?.trim() === "" ? null : val?.trim())),
-	hobbies: z
-		.string()
-		.optional()
-		.transform((val) => (val?.trim() === "" ? null : val?.trim())),
-	likes: z
-		.string()
-		.optional()
-		.transform((val) => (val?.trim() === "" ? null : val?.trim()))
+	phone: optionalText,
+	address: optionalText,
+	bio: optionalText,
+	hobbies: optionalText,
+	likes: optionalText
 });
 
 /** Passwords are kept exactly as typed: sign-in does not trim, so trimming here would lock people out. */

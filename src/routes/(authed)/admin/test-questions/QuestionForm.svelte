@@ -85,20 +85,22 @@
 				</div>
 
 				<fieldset class="space-y-2">
-					<legend class="text-sm font-medium">Answers</legend>
-					<p class="text-muted-foreground text-sm">Select the circle next to the correct answer.</p>
+					<legend class="text-base font-semibold">Answers</legend>
+					<p class="text-muted-foreground text-sm">Tap the circle next to the correct answer.</p>
 					{#each options as option, index (option.key)}
-						<div class="flex items-center gap-3">
-							<input
-								type="radio"
-								name="correct_option"
-								value={index}
-								checked={correctKey === option.key}
-								onchange={() => (correctKey = option.key)}
-								required
-								aria-label="Answer {index + 1} is correct"
-								class="accent-primary size-5 shrink-0"
-							/>
+						<div class="flex items-center gap-1 sm:gap-2">
+							<label class="flex size-11 shrink-0 items-center justify-center">
+								<input
+									type="radio"
+									name="correct_option"
+									value={index}
+									checked={correctKey === option.key}
+									onchange={() => (correctKey = option.key)}
+									required
+									aria-label="Answer {index + 1} is correct"
+									class="accent-primary size-7 shrink-0"
+								/>
+							</label>
 							<Input
 								name="option"
 								bind:value={option.text}
@@ -147,7 +149,7 @@
 					</p>
 				</div>
 
-				<Button type="submit" class="w-full" disabled={saving}>
+				<Button type="submit" size="lg" class="w-full" disabled={saving}>
 					{saving ? "Saving…" : "Save question"}
 				</Button>
 			</form>

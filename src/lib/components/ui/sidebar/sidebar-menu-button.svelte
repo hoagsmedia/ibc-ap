@@ -10,7 +10,7 @@
 					"bg-background hover:bg-sidebar-accent hover:text-sidebar-accent-foreground shadow-[0_0_0_1px_var(--sidebar-border)] hover:shadow-[0_0_0_1px_var(--sidebar-accent)]",
 			},
 			size: {
-				default: "h-10 text-sm",
+				default: "h-11 std:h-9 text-base std:text-sm",
 				sm: "h-8 gap-2 px-2.5 text-xs",
 				lg: "group-data-[collapsible=icon]:p-0! h-12 text-sm",
 			},

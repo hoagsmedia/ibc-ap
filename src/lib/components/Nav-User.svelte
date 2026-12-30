@@ -1,8 +1,8 @@
 <script lang="ts">
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-	import Avatar from '$lib/components/Avatar.svelte';
-	import Button from './ui/button/button.svelte';
-	import { IsMobile } from '$lib/hooks/is-mobile.svelte';
+	import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
+	import Avatar from "$lib/components/Avatar.svelte";
+	import Button from "./ui/button/button.svelte";
+	import { IsMobile } from "$lib/hooks/is-mobile.svelte";
 	import {
 		LayoutDashboardIcon,
 		ChevronsUpDownIcon,
@@ -10,16 +10,22 @@
 		CalendarIcon,
 		UsersIcon,
 		LogOutIcon
-	} from '@lucide/svelte/icons';
-	import Beer from '@lucide/svelte/icons/beer';
-	import Package from '@lucide/svelte/icons/package';
-	import { enhance } from '$app/forms';
+	} from "@lucide/svelte/icons";
+	import Beer from "@lucide/svelte/icons/beer";
+	import Package from "@lucide/svelte/icons/package";
+	import { enhance } from "$app/forms";
 
 	let {
 		user,
 		isOpen = $bindable()
 	}: {
-		user: { name: string; email?: string | null; username?: string | null; img: string; role?: string };
+		user: {
+			name: string;
+			email?: string | null;
+			username?: string | null;
+			img: string;
+			role?: string;
+		};
 		isOpen?: boolean;
 	} = $props();
 </script>
@@ -31,7 +37,7 @@
 				<Avatar class="size-8 rounded-lg" name={user.name} img={user.img} />
 				<div class="grid flex-1 text-left text-sm leading-tight">
 					<span class="truncate font-medium">{user.name}</span>
-					<span class="truncate text-xs">{user.email ?? user.username ?? 'Member'}</span>
+					<span class="truncate text-xs">{user.email ?? user.username ?? "Member"}</span>
 				</div>
 				<ChevronsUpDownIcon class="ml-auto size-4" />
 			</Button>
@@ -39,7 +45,7 @@
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content
 		class="min-w-56 rounded-lg"
-		side={IsMobile ? 'bottom' : 'right'}
+		side={IsMobile ? "bottom" : "right"}
 		align="end"
 		sideOffset={4}
 	>
@@ -48,7 +54,7 @@
 				<Avatar class="size-8 rounded-lg" name={user.name} img={user.img} />
 				<div class="grid flex-1 text-left text-sm leading-tight">
 					<span class="truncate font-medium">{user.name}</span>
-					<span class="truncate text-xs">{user.email ?? user.username ?? 'Member'}</span>
+					<span class="truncate text-xs">{user.email ?? user.username ?? "Member"}</span>
 				</div>
 			</div>
 		</DropdownMenu.Label>
@@ -71,7 +77,7 @@
 				</a>
 			</DropdownMenu.Item>
 		</DropdownMenu.Group>
-		{#if user.role === 'admin'}
+		{#if user.role === "admin"}
 			<DropdownMenu.Separator />
 			<DropdownMenu.Label>Admin</DropdownMenu.Label>
 			<DropdownMenu.Group>
@@ -92,7 +98,7 @@
 						onclick={() => (isOpen = false)}
 					>
 						<Beer class="size-4" />
-						Manage Beer Consumed
+						Manage kegs
 					</a>
 				</DropdownMenu.Item>
 				<DropdownMenu.Item>

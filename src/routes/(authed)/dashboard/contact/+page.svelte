@@ -51,18 +51,18 @@
 	<title>Contact the club | Island Beer Club</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-2xl space-y-8 py-6 md:py-10">
+<div class="mx-auto w-full max-w-2xl space-y-6">
 	<MemberHubPageHeader
 		title="Contact the club"
-		description="Questions, ideas or problems with the site — send a note to the club inbox. Replies go to the email address below."
+		description="Send a note to the club. We’ll reply to your email."
 	/>
 
 	<Card.Root>
-		<Card.Content class="pt-6">
+		<Card.Content>
 			<form
 				method="POST"
 				{@attach fromAction(enhance)}
-				class="relative space-y-5"
+				class="relative space-y-6"
 				autocomplete="off"
 			>
 				<input type="hidden" name={CONTACT_LOADED_AT_FIELD} value={formLoadedAtMs} />
@@ -86,40 +86,34 @@
 				<Field {form} name="name">
 					<Control>
 						{#snippet children({ props })}
-							<Label class="mb-1.5 block text-sm font-medium">Name</Label>
+							<Label class="mb-2 block text-base font-semibold">Your name</Label>
 							<Input {...props} bind:value={$formData.name} autocomplete="name" />
 						{/snippet}
 					</Control>
-					<FieldErrors class="text-destructive mt-1.5 text-sm" />
+					<FieldErrors class="text-destructive mt-2 text-base font-semibold" />
 				</Field>
 
 				<Field {form} name="email">
 					<Control>
 						{#snippet children({ props })}
-							<Label class="mb-1.5 block text-sm font-medium">Reply-to email</Label>
+							<Label class="mb-2 block text-base font-semibold">Your email</Label>
 							<Input {...props} type="email" bind:value={$formData.email} autocomplete="email" />
 						{/snippet}
 					</Control>
-					<FieldErrors class="text-destructive mt-1.5 text-sm" />
+					<FieldErrors class="text-destructive mt-2 text-base font-semibold" />
 				</Field>
 
 				<Field {form} name="message">
 					<Control>
 						{#snippet children({ props })}
-							<Label class="mb-1.5 block text-sm font-medium">Message</Label>
-							<Textarea
-								{...props}
-								bind:value={$formData.message}
-								placeholder="How can we help?"
-								rows={5}
-								class="min-h-[140px] resize-none"
-							/>
+							<Label class="mb-2 block text-base font-semibold">Your message</Label>
+							<Textarea {...props} bind:value={$formData.message} rows={5} class="min-h-40" />
 						{/snippet}
 					</Control>
-					<FieldErrors class="text-destructive mt-1.5 text-sm" />
+					<FieldErrors class="text-destructive mt-2 text-base font-semibold" />
 				</Field>
 
-				<Button type="submit" class="gap-2">
+				<Button type="submit" size="lg" class="w-full gap-2">
 					<Send class="size-4" />
 					Send message
 				</Button>

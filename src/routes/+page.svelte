@@ -185,6 +185,8 @@
 				<img
 					src="/videoImage.jpg"
 					alt="IBC group"
+					width="463"
+					height="308"
 					class="h-auto w-full object-cover"
 					loading="lazy"
 				/>
@@ -381,7 +383,7 @@
 		<div class="mx-auto max-w-5xl px-4 md:px-6">
 			<div class="mx-auto mb-10 max-w-2xl text-center md:mb-12">
 				<p
-					class="text-muted-foreground mb-2 text-[0.65rem] font-semibold tracking-[0.2em] uppercase sm:text-xs"
+					class="text-muted-foreground mb-2 text-xs font-semibold tracking-[0.2em] uppercase sm:text-xs"
 				>
 					From the club
 				</p>
@@ -404,7 +406,7 @@
 						>
 							<blockquote class="flex flex-1 flex-col gap-4">
 								<p
-									class="text-foreground text-[0.95rem] leading-relaxed whitespace-pre-line sm:text-base sm:leading-relaxed"
+									class="text-foreground text-sm leading-relaxed whitespace-pre-line sm:text-base sm:leading-relaxed"
 								>
 									{quote.text}
 								</p>
@@ -429,7 +431,7 @@
 													Via {quote.submitter}
 												</span>
 											{/if}
-											<time class="text-[0.7rem] tracking-wide uppercase tabular-nums sm:text-xs">
+											<time class="text-xs tracking-wide uppercase tabular-nums sm:text-xs">
 												{displayDate}
 											</time>
 										</div>

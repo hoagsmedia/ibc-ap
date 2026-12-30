@@ -37,7 +37,7 @@
 	<div class="flex flex-wrap items-center justify-between gap-4">
 		<div class="min-w-0">
 			<h1 class="text-3xl font-bold">Test questions</h1>
-			<p class="text-muted-foreground text-sm">
+			<p class="text-muted-foreground text-base">
 				{activeCount} of {data.questions.length} on the test. Prospects must get every one right to pass.
 			</p>
 		</div>
@@ -49,18 +49,18 @@
 
 	<ol class="flex flex-col gap-3">
 		{#each data.questions as question, index (question.id)}
-			<li class="ibc-hub-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
+			<li class="ibc-hub-surface flex flex-col gap-4 p-4 sm:p-5">
 				<div class="min-w-0 flex-1 space-y-1">
-					<p class="font-medium break-words">{question.question}</p>
-					<p class="text-muted-foreground text-sm break-words">
+					<p class="text-lg font-semibold break-words">{index + 1}. {question.question}</p>
+					<p class="text-muted-foreground text-base break-words">
 						Correct answer: {question.options[question.correct_option]}
 					</p>
 					{#if !question.active}
 						<Badge variant="secondary">Off the test</Badge>
 					{/if}
 				</div>
-				<div class="flex flex-wrap items-center gap-1">
-					<form method="POST" action="?/move" class="flex gap-1" use:enhance={submit}>
+				<div class="flex flex-wrap items-center gap-2">
+					<form method="POST" action="?/move" class="flex gap-2" use:enhance={submit}>
 						<input type="hidden" name="id" value={question.id} />
 						<Button
 							type="submit"
@@ -91,6 +91,7 @@
 						<Button
 							type="submit"
 							variant="outline"
+							size="sm"
 							disabled={busy}
 							aria-label="{question.active ? 'Turn off' : 'Turn on'}: {question.question}"
 						>
@@ -99,15 +100,17 @@
 					</form>
 					<Button
 						variant="outline"
-						size="icon"
+						size="sm"
 						href="/admin/test-questions/{question.id}/edit"
 						aria-label="Edit: {question.question}"
 					>
-						<Pencil class="h-4 w-4" />
+						<Pencil class="size-4" />
+						Edit
 					</Button>
 					<Button
 						variant="outline"
-						size="icon"
+						size="sm"
+						class="text-destructive"
 						disabled={busy}
 						onclick={() => {
 							deleting = question;
@@ -115,7 +118,8 @@
 						}}
 						aria-label="Delete: {question.question}"
 					>
-						<Trash2 class="text-destructive h-4 w-4" />
+						<Trash2 class="size-4" />
+						Delete
 					</Button>
 				</div>
 			</li>

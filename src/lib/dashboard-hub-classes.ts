@@ -16,25 +16,20 @@ export const inviteRowShellClass =
 	"flex min-h-10 flex-nowrap items-center border-b border-white/10 transition-colors last:border-b-0 dark:border-border/35";
 
 /**
- * Upcoming events table row: fixed columns so cells align (title flexes most; status fixed for “Public” / “Members”).
- * Date track ~`DD-MMM-YY` (narrow); below `sm`, description column is omitted (hidden).
+ * Upcoming events row: title with its date underneath, then who can see it.
  */
 export const upcomingEventsRowGridClass =
-	"grid w-full min-w-0 min-h-10 max-sm:grid-cols-[minmax(0,1fr)_6.75rem_5.5rem] sm:grid-cols-[minmax(0,1fr)_6.75rem_minmax(11rem,15rem)_5.5rem] items-center divide-x divide-white/15 dark:divide-border/40";
+	"grid w-full min-w-0 min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center divide-x divide-white/15 dark:divide-border/40";
 
 /**
- * Dashboard “Invites this year” rows: name flexes (`1fr`); token fixed; created + status/copy ~130px each.
- * Requires `@container/invite-widget` on the wrapping `<ul>`. Below ~500px container width the token column hides.
+ * Dashboard “Invites this year” rows: name flexes (`1fr`), then created date, then status and copy.
+ * Requires `@container/invite-widget` on the wrapping `<ul>`. Below ~500px container width the created date hides.
  */
 export const inviteDashboardRowGridClass =
-	"grid w-full min-w-0 min-h-10 grid-cols-[minmax(0,1fr)_7.25rem_130px_minmax(9.25rem,1fr)] @max-[500px]/invite-widget:grid-cols-[minmax(0,1fr)_130px_minmax(9.25rem,1fr)] items-center divide-x divide-white/15 dark:divide-border/40";
-
-/** Token preview column — hidden when invite-widget container is narrow */
-export const inviteDashboardTokenColClass =
-	"flex min-w-0 items-center justify-center px-2 py-2 sm:px-3 @max-[500px]/invite-widget:hidden";
+	"grid w-full min-w-0 min-h-10 grid-cols-[minmax(0,1fr)_13rem_auto] @max-[500px]/invite-widget:grid-cols-[minmax(0,1fr)_auto] items-center divide-x divide-white/15 dark:divide-border/40";
 
 export const inviteCopyBtnClass =
-	"min-h-8 min-w-8 shrink-0 border-white/35 bg-black/35 text-white shadow-sm hover:bg-black/50 hover:text-white";
+	"min-h-11 min-w-11 shrink-0 border-white/35 bg-black/35 text-white shadow-sm hover:bg-black/50 hover:text-white";
 
 /** Left-to-right dark scrim (shared across welcome, prospects, invites, events). */
 export const hubHeroScrimLrClass =

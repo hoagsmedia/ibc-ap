@@ -237,42 +237,36 @@
 <div class="mx-auto flex w-full max-w-[1600px] min-w-0 flex-col gap-8">
 	{#if data.user && canAccessExclusiveFeatures}
 		<section
-			class="grid grid-cols-3 gap-2 sm:gap-4 md:gap-5"
+			class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5"
 			aria-labelledby="club-overview-heading"
 		>
 			<h2 id="club-overview-heading" class="sr-only">Club snapshot</h2>
 			<a
 				href="/dashboard/members"
-				class="text-foreground from-sidebar/25 to-card hover:border-primary/40 focus-visible:ring-ring relative block min-w-0 overflow-hidden rounded-xl border bg-gradient-to-br p-3 no-underline shadow-sm outline-offset-2 transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-2 sm:rounded-2xl sm:p-5"
+				class="text-foreground from-sidebar/25 to-card hover:border-primary/40 focus-visible:ring-ring relative block min-w-0 overflow-hidden rounded-xl border bg-gradient-to-br p-4 no-underline shadow-sm outline-offset-2 transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-2 sm:rounded-2xl sm:p-5"
 			>
 				<div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:gap-4">
 					<div class="min-w-0">
-						<p
-							class="text-muted-foreground text-[0.6rem] font-medium tracking-wide uppercase sm:text-xs"
-						>
-							Total members
-						</p>
-						<p
-							class="text-foreground mt-1 text-xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl"
-						>
+						<p class="text-muted-foreground text-base font-medium">Total members</p>
+						<p class="text-foreground mt-1 text-3xl font-bold tracking-tight tabular-nums">
 							{data.clubStats.totalMembers.toLocaleString()}
 						</p>
 						{#if data.clubStats.membersJoinedThisMonth > 0}
 							<p
-								class="mt-1 line-clamp-2 text-[0.65rem] leading-snug text-emerald-600 sm:mt-2 sm:text-sm sm:leading-normal dark:text-emerald-400/90"
+								class="mt-1 text-sm leading-snug text-emerald-700 sm:mt-2 sm:text-sm sm:leading-normal dark:text-emerald-400/90"
 							>
 								+{data.clubStats.membersJoinedThisMonth} this month
 							</p>
 						{:else}
 							<p
-								class="text-muted-foreground mt-1 line-clamp-2 text-[0.65rem] leading-snug sm:mt-2 sm:text-sm sm:leading-normal"
+								class="text-muted-foreground mt-1 text-sm leading-snug sm:mt-2 sm:text-sm sm:leading-normal"
 							>
 								None this month
 							</p>
 						{/if}
 					</div>
 					<div
-						class="border-primary/45 bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg border shadow-sm sm:size-11 sm:rounded-xl"
+						class="border-primary/45 bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl border shadow-sm"
 						aria-hidden="true"
 					>
 						<Users class="size-4 sm:size-5" />
@@ -281,36 +275,30 @@
 			</a>
 			<a
 				href={data.user.role === "admin" ? "/admin/stats/beer-consumed" : "/dashboard/stats"}
-				class="text-foreground from-sidebar/25 to-card hover:border-primary/40 focus-visible:ring-ring relative block min-w-0 overflow-hidden rounded-xl border bg-gradient-to-br p-3 no-underline shadow-sm outline-offset-2 transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-2 sm:rounded-2xl sm:p-5"
+				class="text-foreground from-sidebar/25 to-card hover:border-primary/40 focus-visible:ring-ring relative block min-w-0 overflow-hidden rounded-xl border bg-gradient-to-br p-4 no-underline shadow-sm outline-offset-2 transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-2 sm:rounded-2xl sm:p-5"
 			>
 				<div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:gap-4">
 					<div class="min-w-0">
-						<p
-							class="text-muted-foreground text-[0.6rem] font-medium tracking-wide uppercase sm:text-xs"
-						>
-							Kegs consumed
-						</p>
-						<p
-							class="text-foreground mt-1 text-xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl"
-						>
+						<p class="text-muted-foreground text-base font-medium">Kegs consumed</p>
+						<p class="text-foreground mt-1 text-3xl font-bold tracking-tight tabular-nums">
 							{data.clubStats.kegsConsumed.toLocaleString()}
 						</p>
 						{#if data.clubStats.kegsAddedThisMonth > 0}
 							<p
-								class="mt-1 line-clamp-2 text-[0.65rem] leading-snug text-emerald-600 sm:mt-2 sm:text-sm sm:leading-normal dark:text-emerald-400/90"
+								class="mt-1 text-sm leading-snug text-emerald-700 sm:mt-2 sm:text-sm sm:leading-normal dark:text-emerald-400/90"
 							>
 								+{data.clubStats.kegsAddedThisMonth} this month
 							</p>
 						{:else}
 							<p
-								class="text-muted-foreground mt-1 line-clamp-2 text-[0.65rem] leading-snug sm:mt-2 sm:text-sm sm:leading-normal"
+								class="text-muted-foreground mt-1 text-sm leading-snug sm:mt-2 sm:text-sm sm:leading-normal"
 							>
 								None this month
 							</p>
 						{/if}
 					</div>
 					<div
-						class="border-primary/45 bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg border shadow-sm sm:size-11 sm:rounded-xl"
+						class="border-primary/45 bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl border shadow-sm"
 						aria-hidden="true"
 					>
 						<Beer class="size-4 sm:size-5" />
@@ -319,42 +307,36 @@
 			</a>
 			<a
 				href="/dashboard/events"
-				class="text-foreground from-sidebar/25 to-card hover:border-primary/40 focus-visible:ring-ring relative block min-w-0 overflow-hidden rounded-xl border bg-gradient-to-br p-3 no-underline shadow-sm outline-offset-2 transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-2 sm:rounded-2xl sm:p-5"
+				class="text-foreground from-sidebar/25 to-card hover:border-primary/40 focus-visible:ring-ring relative block min-w-0 overflow-hidden rounded-xl border bg-gradient-to-br p-4 no-underline shadow-sm outline-offset-2 transition-[border-color,box-shadow] hover:shadow-md focus-visible:ring-2 sm:rounded-2xl sm:p-5"
 			>
 				<div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 sm:gap-4">
 					<div class="min-w-0">
-						<p
-							class="text-muted-foreground text-[0.6rem] font-medium tracking-wide uppercase sm:text-xs"
-						>
-							Events this year
-						</p>
-						<p
-							class="text-foreground mt-1 text-xl font-bold tracking-tight tabular-nums sm:mt-2 sm:text-3xl"
-						>
+						<p class="text-muted-foreground text-base font-medium">Events this year</p>
+						<p class="text-foreground mt-1 text-3xl font-bold tracking-tight tabular-nums">
 							{data.clubStats.eventsThisYear.toLocaleString()}
 						</p>
 						{#if data.clubStats.eventsThisYear === 0}
 							<p
-								class="text-muted-foreground mt-1 line-clamp-2 text-[0.65rem] leading-snug sm:mt-2 sm:text-sm sm:leading-normal"
+								class="text-muted-foreground mt-1 text-sm leading-snug sm:mt-2 sm:text-sm sm:leading-normal"
 							>
 								No events yet
 							</p>
 						{:else if data.clubStats.eventsThisMonth > 0}
 							<p
-								class="mt-1 line-clamp-2 text-[0.65rem] leading-snug text-emerald-600 sm:mt-2 sm:text-sm sm:leading-normal dark:text-emerald-400/90"
+								class="mt-1 text-sm leading-snug text-emerald-700 sm:mt-2 sm:text-sm sm:leading-normal dark:text-emerald-400/90"
 							>
 								+{data.clubStats.eventsThisMonth} this month
 							</p>
 						{:else}
 							<p
-								class="text-muted-foreground mt-1 line-clamp-2 text-[0.65rem] leading-snug sm:mt-2 sm:text-sm sm:leading-normal"
+								class="text-muted-foreground mt-1 text-sm leading-snug sm:mt-2 sm:text-sm sm:leading-normal"
 							>
 								None scheduled this month
 							</p>
 						{/if}
 					</div>
 					<div
-						class="border-primary/45 bg-primary/10 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg border shadow-sm sm:size-11 sm:rounded-xl"
+						class="border-primary/45 bg-primary/10 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl border shadow-sm"
 						aria-hidden="true"
 					>
 						<Calendar class="size-4 sm:size-5" />
@@ -387,20 +369,12 @@
 				>
 					<div class="flex w-full flex-col gap-4 sm:gap-5">
 						<div class="flex w-full items-start justify-between gap-3">
-							<p
-								class="text-[0.7rem] font-semibold tracking-[0.28em] text-white/80 uppercase sm:text-xs sm:tracking-[0.22em]"
-							>
-								Member area
-							</p>
+							<p class="text-sm font-semibold text-white/90">Member area</p>
 							<div
 								class="flex shrink-0 flex-wrap items-center justify-end gap-x-3 gap-y-1.5 text-right"
 							>
 								<div class="flex items-baseline justify-end gap-2">
-									<span
-										class="text-[0.65rem] font-semibold tracking-[0.18em] text-white/55 uppercase sm:text-[0.7rem]"
-									>
-										Member #
-									</span>
+									<span class="text-sm font-semibold text-white/90"> Member # </span>
 									<span
 										class="text-lg font-bold tracking-tight text-white tabular-nums drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] sm:text-xl"
 									>
@@ -415,7 +389,7 @@
 								</div>
 								{#if data.user.role === "admin"}
 									<Badge
-										class="border-amber-200/35 bg-black/35 px-2 py-0 text-[0.65rem] font-semibold text-amber-100/95 shadow-sm backdrop-blur-[2px] hover:bg-black/45"
+										class="border-amber-200/35 bg-black/35 px-2 py-0 text-xs font-semibold text-amber-100/95 shadow-sm backdrop-blur-[2px] hover:bg-black/45"
 									>
 										Admin
 									</Badge>
@@ -430,7 +404,7 @@
 								Welcome back
 							</h1>
 							<p
-								class="text-[0.95rem] leading-relaxed text-white/82 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] sm:text-base"
+								class="text-sm leading-relaxed text-white/82 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)] sm:text-base"
 							>
 								Hello, <strong class="font-semibold text-white">{data.user.name}</strong>.
 							</p>
@@ -450,7 +424,7 @@
 				</div>
 			</div>
 			{#if data.user.role === "admin"}
-				<div class="grid min-w-0 grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-1 lg:gap-8">
+				<div class="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-8">
 					<Card.Root
 						class=" min-w-0 gap-3 rounded-xl border py-4 shadow-sm sm:gap-6 sm:rounded-2xl sm:py-6"
 					>
@@ -463,7 +437,7 @@
 								</span>
 								<Card.Title class="text-sm font-semibold sm:text-base">Member numbers</Card.Title>
 							</div>
-							<Card.Description class="text-[0.65rem] leading-snug sm:text-sm sm:leading-normal">
+							<Card.Description class="text-xs leading-snug sm:text-sm sm:leading-normal">
 								Share of roster with a member number
 							</Card.Description>
 						</Card.Header>
@@ -485,13 +459,13 @@
 								</span>
 								<Card.Title class="text-sm font-semibold sm:text-base">Club activity</Card.Title>
 							</div>
-							<Card.Description class="text-[0.65rem] leading-snug sm:text-sm sm:leading-normal">
+							<Card.Description class="text-xs leading-snug sm:text-sm sm:leading-normal">
 								Events and kegs
 							</Card.Description>
 						</Card.Header>
 						<Card.Content class="px-3 sm:px-6">
 							<p
-								class="text-muted-foreground line-clamp-4 text-[0.62rem] leading-snug sm:line-clamp-none sm:text-sm sm:leading-relaxed"
+								class="text-muted-foreground text-sm leading-snug sm:line-clamp-none sm:text-sm sm:leading-relaxed"
 							>
 								<span class="text-foreground font-semibold tabular-nums sm:font-bold"
 									>{data.clubStats.eventsThisYear}</span
@@ -510,7 +484,7 @@
 				<div class="col-span-1 min-w-0 lg:col-span-3" aria-labelledby="member-rollout-heading">
 					<Card.Root class="bg-card rounded-2xl border border-emerald-500/25 shadow-sm">
 						<Card.Header class="gap-1 px-4 pb-2 sm:px-6">
-							<div class="flex items-start justify-between gap-3">
+							<div class="flex flex-wrap items-start justify-between gap-3">
 								<div class="flex min-w-0 items-center gap-2">
 									<span
 										class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
@@ -521,7 +495,7 @@
 										id="member-rollout-heading"
 										class="min-w-0 text-base font-semibold sm:text-lg"
 									>
-										Existing member rollout
+										Invite current members
 									</Card.Title>
 								</div>
 								<MemberRolloutProgress
@@ -530,8 +504,7 @@
 								/>
 							</div>
 							<Card.Description class="text-sm">
-								Email website activation links to current members. For prospects, use Invitation
-								links.
+								Help current members sign in to this site. For new people, use Invitation links.
 							</Card.Description>
 						</Card.Header>
 						<Card.Content class="space-y-4 px-4 sm:px-6">
@@ -942,7 +915,7 @@
 											</div>
 											<div class="flex justify-end pt-2">
 												<AlertDialog.Cancel
-													class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium shadow-sm transition-[color,box-shadow] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+													class="ring-offset-background focus-visible:ring-ring bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-12 items-center justify-center rounded-md px-5 text-base font-medium shadow-sm transition-[color,box-shadow] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
 												>
 													OK
 												</AlertDialog.Cancel>
@@ -985,9 +958,7 @@
 											<p class="dark:text-muted-foreground text-sm text-white/88">
 												After you pass, an admin will review your profile.
 											</p>
-											<Button class="shrink-0 shadow-md">
-												<a href="/test">Take test</a>
-											</Button>
+											<Button href="/test" class="shrink-0 shadow-md">Take test</Button>
 										</div>
 									{:else if data.user?.role !== "admin" && (data.user?.role !== "member" || data.user?.mbr == null)}
 										<Alert.Root class="mb-4" variant="default">
@@ -1017,7 +988,7 @@
 												</h4>
 												<a
 													href="/dashboard/invitations"
-													class="dark:text-primary text-xs font-semibold text-amber-200/95 underline-offset-4 hover:underline"
+													class="dark:text-primary inline-flex min-h-11 items-center text-base font-semibold text-amber-200/95 underline-offset-4 hover:underline"
 												>
 													View all
 												</a>
@@ -1213,16 +1184,16 @@
 								/>
 							{/if}
 							<div class="flex flex-wrap gap-2">
-								<Button type="submit" size="sm">Save date</Button>
+								<Button type="submit">Save date</Button>
 								{#if isMeetingSaved(activeMeeting.slot)}
-									<button
-										class="text-muted-foreground hover:text-foreground text-sm"
+									<Button
+										variant="outline"
 										type="submit"
 										formaction="?/clearProspectMeetingDate"
 										formmethod="POST"
 									>
 										Clear
-									</button>
+									</Button>
 								{/if}
 							</div>
 						</form>
@@ -1274,7 +1245,7 @@
 							</Card.Title>
 							<a
 								href="/dashboard/events"
-								class="dark:text-primary text-xs font-semibold text-amber-200/95 underline-offset-4 hover:underline"
+								class="dark:text-primary inline-flex min-h-11 items-center text-base font-semibold text-amber-200/95 underline-offset-4 hover:underline"
 							>
 								View all
 							</a>
@@ -1287,7 +1258,7 @@
 							<ul
 								class="flex flex-col overflow-hidden"
 								role="list"
-								aria-label="Upcoming events: title, date, description or location, and access"
+								aria-label="Upcoming events: title, date and access"
 							>
 								{#each data.upcomingEvents as ev (ev.id)}
 									<li class="{inviteRowShellClass} list-none p-0">
@@ -1297,37 +1268,28 @@
 											>
 												<a
 													href="/dashboard/events"
-													class="dark:hover:text-primary block truncate transition-colors hover:text-white/95"
+													class="dark:hover:text-primary block text-base break-words transition-colors hover:text-white/95"
 												>
 													{ev.title}
 												</a>
-											</div>
-											<div
-												class="dark:text-muted-foreground flex w-full min-w-0 items-center justify-center px-2 py-2 text-xs text-white/88 tabular-nums sm:px-3"
-											>
-												<span class="block w-full truncate text-center">
+												<span
+													class="dark:text-muted-foreground block text-sm font-normal text-white/88 tabular-nums"
+												>
 													{ev.event_date ? formatDate(eventCalendarDay(ev.event_date)) : "—"}
-												</span>
-											</div>
-											<div
-												class="dark:text-muted-foreground hidden min-w-0 px-3 py-2 text-xs text-white/85 sm:block sm:px-4"
-											>
-												<span class="block truncate">
-													{ev.description?.trim() || ev.location?.trim() || "—"}
 												</span>
 											</div>
 											<div class="flex min-h-10 items-center justify-center px-2 py-2 sm:px-3">
 												{#if ev.members_only}
 													<Badge
 														variant="secondary"
-														class="w-full max-w-[5.25rem] justify-center rounded-sm px-2 py-0.5 text-center text-[10px] whitespace-nowrap"
+														class="justify-center rounded-sm px-2 py-0.5 text-center text-xs whitespace-nowrap"
 													>
 														Members
 													</Badge>
 												{:else}
 													<Badge
 														variant="outline"
-														class="dark:border-border dark:text-foreground w-full max-w-[5.25rem] justify-center rounded-sm border-white/40 bg-black/15 px-2 py-0.5 text-center text-[10px] whitespace-nowrap text-white/90 dark:bg-transparent"
+														class="dark:border-border dark:text-foreground justify-center rounded-sm border-white/40 bg-black/15 px-2 py-0.5 text-center text-xs whitespace-nowrap text-white/90 dark:bg-transparent"
 													>
 														Public
 													</Badge>
@@ -1375,13 +1337,13 @@
 							<QuickActionLink href="/admin/stats/beer-consumed" class="whitespace-normal">
 								<Beer class="text-primary size-[1.15rem] shrink-0" />
 								<span class="min-w-0 text-left leading-snug">
-									<span class="sm:hidden">Beer consumed</span>
-									<span class="hidden sm:inline">Manage Beer Consumed</span>
+									<span class="sm:hidden">Manage kegs</span>
+									<span class="hidden sm:inline">Manage kegs</span>
 								</span>
 							</QuickActionLink>
 							<QuickActionLink href="/admin/stats/keg-credits">
 								<Package class="text-primary size-[1.15rem] shrink-0" />
-								Manage Keg Credits
+								Manage keg credits
 							</QuickActionLink>
 						{:else}
 							<QuickActionLink href="/dashboard/stats" class="whitespace-normal">

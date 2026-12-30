@@ -6,10 +6,7 @@
 	import { Input } from "$lib/components/ui/input";
 	import { Label } from "$lib/components/ui/label";
 	import * as Tooltip from "$lib/components/ui/tooltip/index.js";
-	import {
-		inviteDashboardRowGridClass,
-		inviteDashboardTokenColClass
-	} from "$lib/dashboard-hub-classes";
+	import { inviteDashboardRowGridClass } from "$lib/dashboard-hub-classes";
 	import { formatDate } from "$lib/utils";
 	import CustomCopy from "$lib/components/Custom-Copy.svelte";
 	import InvitationProgressBadge from "$lib/components/dashboard/InvitationProgressBadge.svelte";
@@ -53,7 +50,7 @@
 	);
 	const rowChrome = $derived(isHighlighted ? inviteRowHighlightClass : inviteRowIdleClass);
 	const prospectTrimmed = $derived(invitation.invite_name?.trim() ?? "");
-	const prospectTableCell = $derived(prospectTrimmed || "—");
+	const prospectTableCell = $derived(prospectTrimmed || "No name");
 	const prospectPhrase = $derived(prospectTrimmed || "this invite");
 
 	let emailDialogOpen = $state(false);
@@ -64,53 +61,48 @@
 <li class="{inviteRowShellClass} list-none p-0">
 	<div class="{inviteDashboardRowGridClass} {rowChrome}">
 		<div
-			class="dark:text-foreground flex min-w-0 items-center px-2 py-2 text-xs font-medium text-white/92 sm:px-3"
+			class="dark:text-foreground flex min-w-0 items-center px-2 py-2 text-sm font-medium text-white/92 sm:px-3"
 		>
 			<div class="flex min-w-0 flex-1 items-center gap-2">
 				<span class="min-w-0 truncate">{prospectTableCell}</span>
-				<div class="flex shrink-0 justify-center">
-					<Tooltip.Root>
-						<Tooltip.Trigger>
-							{#snippet child({ props })}
-								<span {...props}>
-									<InvitationProgressBadge
-										usedById={invitation.used_by_id}
-										redeemerMbr={invitation.redeemerMbr}
-										prospectMeetingCount={invitation.prospectMeetingCount}
-									/>
-								</span>
-							{/snippet}
-						</Tooltip.Trigger>
-						<Tooltip.Content side="top" align="center" sideOffset={6}>
-							<p>
-								{invitation.redeemerMbr != null ? "Joined as member" : "Meetings logged"}
-							</p>
-						</Tooltip.Content>
-					</Tooltip.Root>
-				</div>
+				{#if invitation.used_by_id}<div class="flex shrink-0 justify-center">
+						<Tooltip.Root>
+							<Tooltip.Trigger>
+								{#snippet child({ props })}
+									<span {...props}>
+										<InvitationProgressBadge
+											usedById={invitation.used_by_id}
+											redeemerMbr={invitation.redeemerMbr}
+											prospectMeetingCount={invitation.prospectMeetingCount}
+										/>
+									</span>
+								{/snippet}
+							</Tooltip.Trigger>
+							<Tooltip.Content side="top" align="center" sideOffset={6}>
+								<p>
+									{invitation.redeemerMbr != null ? "Joined as member" : "Meetings logged"}
+								</p>
+							</Tooltip.Content>
+						</Tooltip.Root>
+					</div>{/if}
 			</div>
 		</div>
-		<div class="{inviteDashboardTokenColClass} dark:text-muted-foreground">
-			<span class="truncate font-mono text-xs text-white/88 tabular-nums">
-				{invitation.token.slice(0, 8)}…
-			</span>
-		</div>
 		<div
-			class="dark:text-muted-foreground flex min-w-0 items-center px-2 py-2 text-xs text-white/78 sm:px-3"
+			class="dark:text-muted-foreground flex min-w-0 items-center px-2 py-2 text-sm text-white/85 sm:px-3 @max-[500px]/invite-widget:hidden"
 		>
 			<span class="min-w-0 truncate">Created {formatDate(invitation.created_at)}</span>
 		</div>
 		<div class="flex min-h-10 min-w-0 items-center justify-end gap-1 px-2 py-2 sm:gap-2 sm:px-3">
 			<div class="flex min-w-0 shrink-0 items-center justify-end">
 				{#if canCopyInvite}
-					<Badge class="shrink-0 rounded-sm px-2 py-0.5 text-[10px] whitespace-nowrap">
+					<Badge class="shrink-0 rounded-sm px-2 py-0.5 text-xs whitespace-nowrap">
 						<ClockIcon class="mr-1 size-3" />
 						Active
 					</Badge>
 				{:else}
 					<Badge
 						variant="secondary"
-						class="shrink-0 rounded-sm px-2 py-0.5 text-[10px] whitespace-nowrap"
+						class="shrink-0 rounded-sm px-2 py-0.5 text-xs whitespace-nowrap"
 					>
 						<CheckIcon class="mr-1 size-3" />
 						Used
@@ -126,7 +118,7 @@
 								type="button"
 								variant="ghost"
 								size="icon"
-								class="size-8 shrink-0 text-white/88 hover:bg-white/10 hover:text-white"
+								class="size-11 shrink-0 text-white/88 hover:bg-white/10 hover:text-white"
 								aria-label="Email invitation link for {prospectPhrase}"
 								onclick={() => {
 									emailDialogOpen = true;
@@ -201,7 +193,7 @@
 					</Dialog.Content>
 				</Dialog.Root>
 			{/if}
-			<div class="flex size-8 shrink-0 items-center justify-center">
+			<div class="flex size-11 shrink-0 items-center justify-center">
 				{#if canCopyInvite}
 					<CustomCopy
 						text={inviteUrl}

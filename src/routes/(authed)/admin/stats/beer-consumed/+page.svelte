@@ -38,20 +38,22 @@
 	<title>Beer consumed (admin) | IBC</title>
 </svelte:head>
 
-<div class="mx-auto flex w-full min-w-0 max-w-6xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6">
 	<div class="flex flex-wrap items-center justify-between gap-4">
 		<div class="min-w-0">
-			<h1 class="text-3xl font-bold">Beer consumed</h1>
-			<p class="text-muted-foreground text-sm">{data.total} rows · page {data.page} of {data.totalPages}</p>
+			<h1 class="text-3xl font-bold">Kegs</h1>
+			<p class="text-muted-foreground text-base">
+				{data.total} in total · page {data.page} of {data.totalPages}
+			</p>
 		</div>
 		<div class="flex flex-wrap items-center justify-end gap-2">
-			<HubBackLink href="/admin/stats" size="sm" class="gap-2 shrink-0">
+			<HubBackLink href="/admin/stats" size="sm" class="shrink-0 gap-2">
 				<ArrowLeft class="h-4 w-4" />
 				Club stats
 			</HubBackLink>
 			<Button href="/admin/stats/beer-consumed/create" class="gap-2">
 				<Plus class="h-4 w-4" />
-				Add keg row
+				Add a keg
 			</Button>
 		</div>
 	</div>
@@ -62,17 +64,13 @@
 		<Table.Root class="border-separate border-spacing-0">
 			<Table.Header>
 				<Table.Row>
-					<Table.Head class="w-20">Keg</Table.Head>
-					<Table.Head class="min-w-[7rem]">Purchased</Table.Head>
-					<Table.Head class="hidden min-w-[7rem] md:table-cell">Delivered</Table.Head>
-					<Table.Head class="min-w-[7rem]">Finished</Table.Head>
-					<Table.Head class="w-24 text-right">Gal</Table.Head>
-					<Table.Head class="min-w-[12rem]">Beer</Table.Head>
-					<Table.Head
-						class="sticky right-0 z-30 w-28 border-l border-border/60 bg-card/90 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)] backdrop-blur-sm dark:bg-card/80 dark:shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.35)]"
-					>
-						Actions
-					</Table.Head>
+					<Table.Head class="w-12">Keg</Table.Head>
+					<Table.Head>Beer</Table.Head>
+					<Table.Head class="hidden xl:table-cell">Bought</Table.Head>
+					<Table.Head class="hidden xl:table-cell">Delivered</Table.Head>
+					<Table.Head class="hidden xl:table-cell">Finished</Table.Head>
+					<Table.Head class="hidden text-right xl:table-cell">Gallons</Table.Head>
+					<Table.Head class="text-right">Actions</Table.Head>
 				</Table.Row>
 			</Table.Header>
 			<Table.Body>
@@ -80,27 +78,45 @@
 					{@const beer = beerDisplay(row.beer_name)}
 					<Table.Row class="group">
 						<Table.Cell class="tabular-nums">{row.keg_number}</Table.Cell>
-						<Table.Cell class="text-sm tabular-nums">{fmtShort(row.purchased_on)}</Table.Cell>
-						<Table.Cell class="hidden text-sm tabular-nums md:table-cell">{fmtShort(row.delivered_on)}</Table.Cell>
-						<Table.Cell class="text-sm tabular-nums">{fmtShort(row.finished_on)}</Table.Cell>
-						<Table.Cell class="text-right tabular-nums">{row.gallons}</Table.Cell>
-						<Table.Cell class="text-sm" title={beer.title}>{beer.label}</Table.Cell>
 						<Table.Cell
-							class="group-hover:bg-muted/50 sticky right-0 z-20 w-28 border-l border-border/60 bg-card/90 text-right shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.12)] backdrop-blur-sm transition-colors dark:bg-card/80 dark:shadow-[-6px_0_10px_-6px_rgba(0,0,0,0.35)]"
+							class="max-w-md text-base font-medium break-words whitespace-normal"
+							title={beer.title}
 						>
-							<div class="flex justify-end gap-1">
-								<Button variant="outline" size="icon" href="/admin/stats/beer-consumed/{row.id}/edit" title="Edit">
-									<Pencil class="h-4 w-4" />
+							{beer.label}
+							<span class="text-muted-foreground block text-sm font-normal xl:hidden">
+								{row.gallons} gallons<br />Bought {fmtShort(
+									row.purchased_on
+								)}{#if row.finished_on}<br />Finished {fmtShort(row.finished_on)}{/if}
+							</span>
+						</Table.Cell>
+						<Table.Cell class="hidden tabular-nums xl:table-cell"
+							>{fmtShort(row.purchased_on)}</Table.Cell
+						>
+						<Table.Cell class="hidden tabular-nums xl:table-cell"
+							>{fmtShort(row.delivered_on)}</Table.Cell
+						>
+						<Table.Cell class="hidden tabular-nums xl:table-cell"
+							>{fmtShort(row.finished_on)}</Table.Cell
+						>
+						<Table.Cell class="hidden text-right tabular-nums xl:table-cell"
+							>{row.gallons}</Table.Cell
+						>
+
+						<Table.Cell class="text-right">
+							<div class="flex flex-col items-end justify-end gap-2 sm:flex-row">
+								<Button variant="outline" size="sm" href="/admin/stats/beer-consumed/{row.id}/edit">
+									<Pencil class="size-4" />
+									Edit
 								</Button>
 								<Button
 									variant="outline"
-									size="icon"
+									size="sm"
 									type="button"
-									title="Delete"
-									aria-label="Delete row"
+									class="text-destructive"
 									onclick={() => (rowToDelete = row.id)}
 								>
-									<Trash2 class="text-destructive h-4 w-4" />
+									<Trash2 class="size-4" />
+									Delete
 								</Button>
 							</div>
 						</Table.Cell>
@@ -128,15 +144,15 @@
 	<Dialog.Root open={true} onOpenChange={() => (rowToDelete = null)}>
 		<Dialog.Content>
 			<Dialog.Header>
-				<Dialog.Title>Delete keg row</Dialog.Title>
+				<Dialog.Title>Delete this keg?</Dialog.Title>
 				<Dialog.Description>
 					{#if deleteRow}
 						Are you sure you want to delete
 						{#if deleteRow.beer_name?.trim()}
-							<span class="font-medium text-foreground">“{deleteRow.beer_name.trim()}”</span>
+							<span class="text-foreground font-medium">“{deleteRow.beer_name.trim()}”</span>
 							(keg {deleteRow.keg_number})
 						{:else}
-							keg row <span class="font-medium text-foreground">#{deleteRow.keg_number}</span>
+							keg row <span class="text-foreground font-medium">#{deleteRow.keg_number}</span>
 						{/if}
 						? This cannot be undone.
 					{:else}
@@ -144,7 +160,7 @@
 					{/if}
 				</Dialog.Description>
 			</Dialog.Header>
-			<div class="flex justify-end gap-3 pt-6">
+			<div class="flex flex-wrap justify-end gap-3 pt-4">
 				<Button variant="outline" onclick={() => (rowToDelete = null)} disabled={deleteLoading}>
 					Cancel
 				</Button>
@@ -170,7 +186,7 @@
 							<Loader2 class="h-3 w-3 animate-spin" />
 							Deleting…
 						{:else}
-							Delete row
+							Delete
 						{/if}
 					</Button>
 				</form>

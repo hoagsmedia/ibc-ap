@@ -8,6 +8,13 @@
 	<link rel="icon" href="%sveltekit.assets%/favicon.png" type="image/png" sizes="32x32" />
 	<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<script>
+		// Before the first paint, so the page never jumps between text sizes. See text-size.svelte.ts.
+		try {
+			if (localStorage.getItem("ibc-text-size") === "standard")
+				document.documentElement.dataset.text = "standard";
+		} catch {}
+	</script>
 	%sveltekit.head%
 </head>
 

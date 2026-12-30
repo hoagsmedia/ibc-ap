@@ -102,13 +102,14 @@
 		<div class="min-w-0">
 			<h1 class="text-3xl font-bold">Member directory</h1>
 			<p class="text-muted-foreground text-sm">
-				{pagination.totalCount} member{pagination.totalCount === 1
-					? ""
-					: "s"}{#if pagination.totalPages > 1}
-					· page {pagination.page} of {pagination.totalPages}{/if}
+				{pagination.totalCount}
+				{pagination.totalCount === 1 ? "member" : "members"}
+				{#if pagination.totalPages > 1}
+					· page {pagination.page} of {pagination.totalPages}
+				{/if}
 			</p>
 		</div>
-		<div class="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
+		<div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
 			{#if isAdmin}
 				<Button href="/dashboard/members/create" size="sm" class="gap-2">
 					<UserPlus class="size-4" />
@@ -117,7 +118,7 @@
 			{/if}
 			<HubBackLink href="/dashboard" size="sm" class="gap-2">
 				<ArrowLeft class="size-4" />
-				Back to Dashboard
+				Back to dashboard
 			</HubBackLink>
 		</div>
 	</div>
@@ -131,40 +132,29 @@
 				bind:value={searchTerm}
 				oninput={handleSearch}
 				type="search"
-				placeholder="Search members by name, email, or member #..."
-				class="border-border/60 bg-muted/30 focus-visible:ring-primary/40 h-9 pl-9 text-sm shadow-none"
+				placeholder="Name, email or number"
+				class="border-border/60 bg-muted/30 focus-visible:ring-primary/40 pl-10 shadow-none"
 				aria-label="Search members"
 			/>
 		</div>
 	</div>
 
-	<div class="hub-members-table-host ibc-hub-surface overflow-hidden max-md:px-3 md:px-0">
-		<Table.Root
-			class="hub-member-sep-table border-separate border-spacing-0 [&_tbody>tr]:border-b-0 [&_thead>tr]:border-b-0"
-		>
+	<div class="hub-members-table-host ibc-hub-surface overflow-hidden">
+		<Table.Root>
 			<Table.Header>
 				<Table.Row>
-					<Table.Head
-						class="w-14 max-md:w-[4.75rem] max-md:max-w-[4.75rem] max-md:min-w-[4.75rem] max-md:px-2 max-md:text-center md:text-left"
-						>Profile</Table.Head
-					>
-					<Table.Head class="min-w-0 max-md:w-auto md:min-w-[10rem]">Name</Table.Head>
-					<Table.Head
-						class="w-24 text-center max-md:w-[7.25rem] max-md:max-w-[7.25rem] max-md:min-w-[7.25rem] max-md:px-1.5 md:w-24 md:max-w-none md:px-2 md:text-left"
-						>Member #</Table.Head
-					>
-					<Table.Head class="hidden min-w-[12rem] md:table-cell">Email</Table.Head>
-					<Table.Head
-						class="w-10 shrink-0 px-1 text-center max-md:w-[3rem] max-md:max-w-[3.25rem] max-md:min-w-[3rem] max-md:px-2 lg:w-12"
-						scope="col"
-					>
+					<Table.Head class="hidden w-16 sm:table-cell">Picture</Table.Head>
+					<Table.Head class="min-w-0">Name</Table.Head>
+					<Table.Head class="hidden w-28 sm:table-cell">Member #</Table.Head>
+					<Table.Head class="hidden lg:table-cell">Email</Table.Head>
+					<Table.Head class="w-24" scope="col">
 						<span class="sr-only">{isAdmin ? "Edit member" : "View member"}</span>
 					</Table.Head>
 				</Table.Row>
 			</Table.Header>
 			<Table.Body>
 				{#if members.length === 0}
-					<Table.Row class="border-b-0">
+					<Table.Row>
 						<Table.Cell class="py-6 text-center text-sm" colspan={5}>
 							{searchTerm ? "No members found for your search" : "No members found"}
 						</Table.Cell>
@@ -181,44 +171,41 @@
 							onclick={() => goToMemberRow(member.id)}
 							onkeydown={(e) => memberRowKeydown(e, member.id)}
 						>
-							<Table.Cell
-								class="relative z-0 max-md:w-[4.75rem] max-md:max-w-[4.75rem] max-md:min-w-[4.75rem] max-md:px-2 max-md:text-center"
-							>
-								<div class="flex justify-center">
+							<Table.Cell class="hidden sm:table-cell">
+								<div class="flex">
 									<Avatar
-										class="size-8"
+										class="size-10"
 										name={member.name}
 										img={member.img ?? undefined}
 										dops={member.dops ?? undefined}
 									/>
 								</div>
 							</Table.Cell>
-							<Table.Cell class="relative z-0 min-w-0 text-sm max-md:pr-1">
-								<span class="text-foreground font-medium break-words">{member.name || "N/A"}</span>
+							<Table.Cell class="min-w-0 whitespace-normal">
+								<span class="text-foreground text-base font-semibold break-words"
+									>{member.name || "N/A"}</span
+								>
+								<span class="text-muted-foreground block text-sm sm:hidden"
+									>Member #{member.mbr || "N/A"}</span
+								>
 							</Table.Cell>
-							<Table.Cell
-								class="relative z-0 text-center text-sm tabular-nums max-md:w-[7.25rem] max-md:max-w-[7.25rem] max-md:min-w-[7.25rem] max-md:px-1.5 md:w-auto md:max-w-none md:px-2 md:text-left"
+							<Table.Cell class="hidden tabular-nums sm:table-cell"
 								>{member.mbr || "N/A"}</Table.Cell
 							>
-							<Table.Cell class="relative z-0 hidden text-sm md:table-cell"
+							<Table.Cell class="hidden break-all whitespace-normal lg:table-cell"
 								>{member.email ?? member.username ?? "N/A"}</Table.Cell
 							>
-							<Table.Cell
-								class="relative z-0 shrink-0 px-1 text-center align-middle max-md:w-[3rem] max-md:max-w-[3.25rem] max-md:min-w-[3rem] max-md:px-0.5"
-							>
+							<Table.Cell class="text-right">
 								<span
-									class="text-muted-foreground max-lg:border-border/80 max-lg:bg-background max-lg:text-foreground pointer-events-none mx-auto inline-flex
-										items-center justify-center opacity-100 transition-opacity max-lg:h-10 max-lg:w-10 max-lg:rounded-lg max-lg:border
-										max-lg:shadow-sm lg:h-auto lg:w-auto lg:rounded-none lg:border-0 lg:bg-transparent
-										lg:shadow-none
-										lg:[@media(hover:hover)_and_(pointer:fine)]:opacity-0
-										lg:[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"
+									class="text-primary inline-flex min-h-11 items-center gap-2 text-base font-semibold"
 									aria-hidden="true"
 								>
 									{#if isAdmin}
 										<Pencil class="size-4 shrink-0" />
+										Edit
 									{:else}
 										<Eye class="size-4 shrink-0" />
+										View
 									{/if}
 								</span>
 							</Table.Cell>
@@ -278,101 +265,3 @@
 		</Pagination.Root>
 	</div>
 </div>
-
-<style>
-	/*
-		Inset horizontal row dividers on cells (not on <tr>).
-		`position: relative` + ::before on table rows breaks column alignment in Chromium/WebKit.
-	*/
-	:global(.hub-member-sep-table thead th),
-	:global(.hub-member-sep-table tbody td) {
-		position: relative;
-		border-bottom-width: 0;
-	}
-
-	:global(.hub-member-sep-table thead > tr > th:nth-child(1)::after),
-	:global(.hub-member-sep-table tbody > tr > td:nth-child(1)::after) {
-		content: "";
-		position: absolute;
-		pointer-events: none;
-		bottom: 0;
-		left: 2.5rem;
-		right: 0;
-		height: 1px;
-		background: color-mix(in oklch, var(--border) 55%, transparent);
-	}
-
-	:global(.hub-member-sep-table thead > tr > th:nth-child(2)::after),
-	:global(.hub-member-sep-table thead > tr > th:nth-child(3)::after),
-	:global(.hub-member-sep-table thead > tr > th:nth-child(4)::after),
-	:global(.hub-member-sep-table tbody > tr > td:nth-child(2)::after),
-	:global(.hub-member-sep-table tbody > tr > td:nth-child(3)::after),
-	:global(.hub-member-sep-table tbody > tr > td:nth-child(4)::after) {
-		content: "";
-		position: absolute;
-		pointer-events: none;
-		bottom: 0;
-		left: 0;
-		right: 0;
-		height: 1px;
-		background: color-mix(in oklch, var(--border) 55%, transparent);
-	}
-
-	:global(.hub-member-sep-table thead > tr > th:nth-child(5)::after),
-	:global(.hub-member-sep-table tbody > tr > td:nth-child(5)::after) {
-		content: "";
-		position: absolute;
-		pointer-events: none;
-		bottom: 0;
-		left: 0;
-		right: 2.5rem;
-		height: 1px;
-		background: color-mix(in oklch, var(--border) 55%, transparent);
-	}
-
-	:global(.hub-member-sep-table tbody > tr:last-child > td::after) {
-		display: none;
-	}
-
-	:global(.hub-member-sep-table tbody > tr:only-child > td:only-child::after) {
-		display: none;
-	}
-
-	@media (max-width: 767px) {
-		:global(.hub-members-table-host [data-slot="table-container"]) {
-			overflow-x: clip;
-		}
-
-		:global(.hub-member-sep-table) {
-			table-layout: fixed;
-			width: 100%;
-		}
-
-		:global(.hub-member-sep-table th),
-		:global(.hub-member-sep-table td) {
-			white-space: normal;
-			word-break: break-word;
-		}
-
-		:global(.hub-member-sep-table thead > tr > th:nth-child(3)) {
-			white-space: nowrap;
-		}
-
-		/* Let the name column take all space not used by fixed-width profile / # / action. */
-		:global(.hub-member-sep-table thead > tr > th:nth-child(2)),
-		:global(.hub-member-sep-table tbody > tr > td:nth-child(2)) {
-			width: auto;
-			min-width: 0;
-		}
-
-		:global(.hub-member-sep-table thead > tr > th:nth-child(1)::after),
-		:global(.hub-member-sep-table tbody > tr > td:nth-child(1)::after) {
-			left: 0.5rem;
-		}
-
-		:global(.hub-member-sep-table thead > tr > th:nth-child(5)::after),
-		:global(.hub-member-sep-table tbody > tr > td:nth-child(5)::after) {
-			right: 0.5rem;
-		}
-	}
-</style>

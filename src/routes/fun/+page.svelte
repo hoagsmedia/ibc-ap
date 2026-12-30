@@ -189,7 +189,9 @@
 			<Card.Content>
 				{#if matchGame.gameComplete}
 					<div class="space-y-4 text-center">
-						<div class="text-2xl font-bold text-green-600">🎉 Congratulations!</div>
+						<div class="text-2xl font-bold text-green-700 dark:text-green-400">
+							🎉 Congratulations!
+						</div>
 						<p class="text-foreground">You matched all terms correctly!</p>
 						<Button onclick={resetGame}>Play Again</Button>
 					</div>

@@ -4,7 +4,6 @@
 	import { Button } from "$lib/components/ui/button/index.js";
 	import { Input } from "$lib/components/ui/input/index.js";
 	import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
-	import ClockIcon from "@lucide/svelte/icons/clock";
 	import { CalendarDate } from "@internationalized/date";
 	import { cn } from "$lib/utils.js";
 
@@ -64,7 +63,7 @@
 	}
 
 	function formatDateOnlyLabel(s: string): string {
-		if (!s?.trim()) return "Select date";
+		if (!s?.trim()) return "Choose a date";
 		const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
 		if (m) {
 			const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
@@ -76,7 +75,7 @@
 			});
 		}
 		const d = new Date(s);
-		if (Number.isNaN(d.getTime())) return "Select date";
+		if (Number.isNaN(d.getTime())) return "Choose a date";
 		return d.toLocaleDateString(undefined, {
 			weekday: "short",
 			month: "short",
@@ -126,7 +125,7 @@
 	<input type="hidden" {name} {value} />
 
 	<div class="min-w-0 space-y-2">
-		<label class="text-muted-foreground text-xs font-medium" for={id}>Date</label>
+		<label class="text-base font-semibold" for={id}>Date</label>
 		<Popover.Root bind:open>
 			<Popover.Trigger {id}>
 				{#snippet child({ props })}
@@ -135,14 +134,17 @@
 						type="button"
 						variant="outline"
 						aria-invalid={ariaInvalid}
-						class="h-10 w-full min-w-0 justify-between gap-2 font-normal"
+						class="w-full min-w-0 justify-between gap-2 px-3.5 text-base font-normal"
 					>
 						<span class="truncate text-left">{formatDateOnlyLabel(value)}</span>
 						<ChevronDownIcon class="size-4 shrink-0 opacity-60" />
 					</Button>
 				{/snippet}
 			</Popover.Trigger>
-			<Popover.Content class="w-auto max-w-[min(100vw-2rem,22rem)] overflow-hidden p-0" align="start">
+			<Popover.Content
+				class="w-auto max-w-[min(100vw-2rem,22rem)] overflow-hidden p-0"
+				align="start"
+			>
 				<Calendar
 					type="single"
 					bind:value={dateValue}
@@ -165,20 +167,14 @@
 	</div>
 
 	<div class="min-w-0 space-y-2">
-		<label class="text-muted-foreground text-xs font-medium" for={timeFieldId}>Time</label>
-		<div class="relative">
-			<ClockIcon
-				class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
-				aria-hidden="true"
-			/>
-			<Input
-				id={timeFieldId}
-				type="time"
-				step="60"
-				bind:value={timeValue}
-				class="h-10 bg-background pl-9"
-				aria-invalid={ariaInvalid}
-			/>
-		</div>
+		<label class="text-base font-semibold" for={timeFieldId}>Time</label>
+		<Input
+			id={timeFieldId}
+			type="time"
+			step="60"
+			bind:value={timeValue}
+			class="bg-background"
+			aria-invalid={ariaInvalid}
+		/>
 	</div>
 </div>

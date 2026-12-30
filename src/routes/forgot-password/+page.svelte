@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Input } from "$lib/components/ui/input";
+	import { Label } from "$lib/components/ui/label";
+	import { Button } from "$lib/components/ui/button";
 	import { enhance } from "$app/forms";
 	import type { ActionData } from "./$types";
 	import { Loader2 } from "@lucide/svelte";
@@ -13,17 +16,17 @@
 	<meta name="description" content="Request a link to reset your Island Beer Club password." />
 </svelte:head>
 
-<div class="bg-background flex min-h-screen flex-col justify-center py-12 sm:px-6 lg:px-8">
-	<div class="sm:mx-auto sm:w-full sm:max-w-md">
-		<h2 class="text-foreground text-center text-2xl font-bold tracking-tight">Forgot password</h2>
+<div class="bg-background flex flex-col py-8 sm:px-6 sm:py-12 lg:px-8">
+	<div class="sm:mx-auto sm:w-full sm:max-w-lg">
+		<h2 class="text-foreground text-center text-3xl font-bold tracking-tight">Forgot password</h2>
 		<p class="text-muted-foreground mt-2 text-center text-sm">
 			Enter the email on your account. If we find a match, we will send a one-time reset link (valid
 			for one hour).
 		</p>
 	</div>
 
-	<div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-		<div class="bg-card px-4 py-8 shadow sm:rounded-lg sm:px-10">
+	<div class="mt-8 sm:mx-auto sm:w-full sm:max-w-lg">
+		<div class="bg-card rounded-lg border px-4 py-8 shadow sm:px-8">
 			{#if form?.sent}
 				<div
 					class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200"
@@ -49,34 +52,22 @@
 					class="space-y-6"
 				>
 					<div>
-						<label for="email" class="text-card-foreground block text-sm font-medium">Email</label>
-						<div class="mt-1">
-							<input
-								id="email"
-								name="email"
-								type="email"
-								autocomplete="email"
-								required
-								class="border-input bg-input text-foreground placeholder-muted-foreground focus:border-ring focus:ring-ring block w-full rounded-md border px-3 py-2 focus:outline-none sm:text-sm"
-							/>
-						</div>
+						<Label for="email" class="mb-2">Email</Label>
+
+						<Input id="email" name="email" type="email" autocomplete="email" required />
 						{#if form?.emailError}
 							<p class="text-destructive mt-1 text-sm">{form.emailError}</p>
 						{/if}
 					</div>
 
-					<button
-						type="submit"
-						disabled={submitting}
-						class="bg-primary text-primary-foreground hover:bg-primary/90 focus:ring-ring flex w-full items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium shadow-sm focus:ring-2 focus:ring-offset-2 focus:outline-none disabled:opacity-70"
-					>
+					<Button type="submit" size="lg" class="w-full" disabled={submitting}>
 						{#if submitting}
 							<Loader2 class="size-4 animate-spin" aria-hidden="true" />
 							Sending…
 						{:else}
 							Send reset link
 						{/if}
-					</button>
+					</Button>
 				</form>
 
 				<p class="text-muted-foreground mt-6 text-center text-sm">

@@ -73,30 +73,29 @@
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<div class="from-muted/40 bg-gradient-to-b via-background to-background">
+<div class="from-muted/40 via-background to-background bg-gradient-to-b">
 	<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16 md:max-w-5xl lg:max-w-6xl lg:py-20">
 		<header class="mb-12 text-center sm:mb-14">
-			<p
-				class="text-primary mb-3 text-xs font-semibold tracking-[0.2em] uppercase"
-			>
+			<p class="text-primary mb-3 text-xs font-semibold tracking-[0.2em] uppercase">
 				Island Beer Club
 			</p>
 			<h1 class="text-foreground mb-4 text-3xl font-bold tracking-tight sm:text-4xl">
 				Beer links &amp; resources
 			</h1>
-			<p class="text-muted-foreground mx-auto max-w-xl text-pretty text-base leading-relaxed sm:text-lg">
-				A living list of bookmarks for tastings, travel, and late-night rabbit holes — plus a few IBC
-				pages we keep coming back to.
+			<p
+				class="text-muted-foreground mx-auto max-w-xl text-base leading-relaxed text-pretty sm:text-lg"
+			>
+				A living list of bookmarks for tastings, travel, and late-night rabbit holes — plus a few
+				IBC pages we keep coming back to.
 			</p>
 		</header>
 
-		<div
-			class="flex flex-col gap-8 md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:gap-8"
-		>
+		<div class="flex flex-col gap-8 md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:gap-8">
 			{#each sections as section, index (section.category)}
 				{@const Icon = section.icon}
 				<Card.Root
-					class="border-border/60 shadow-sm transition-shadow hover:shadow-md {index === sections.length - 1
+					class="border-border/60 shadow-sm transition-shadow hover:shadow-md {index ===
+					sections.length - 1
 						? 'md:col-span-2 lg:col-span-1'
 						: ''}"
 				>
@@ -108,7 +107,9 @@
 								<Icon class="size-6" />
 							</div>
 							<div class="min-w-0 space-y-1.5 text-left">
-								<Card.Title class="text-xl font-semibold tracking-tight">{section.category}</Card.Title>
+								<Card.Title class="text-xl font-semibold tracking-tight"
+									>{section.category}</Card.Title
+								>
 								<Card.Description class="text-base leading-relaxed">
 									{section.description}
 								</Card.Description>
@@ -123,7 +124,7 @@
 										href={item.url}
 										target={isExternal(item.url) ? "_blank" : undefined}
 										rel={isExternal(item.url) ? "noopener noreferrer" : undefined}
-										class="text-foreground hover:bg-muted/50 group flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium transition-colors sm:px-5 sm:text-[0.9375rem]"
+										class="text-foreground hover:bg-muted/50 group flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium transition-colors sm:px-5 sm:text-sm"
 									>
 										<span class="min-w-0 flex-1 leading-snug">{item.name}</span>
 										<span

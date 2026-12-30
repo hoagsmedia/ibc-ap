@@ -84,7 +84,7 @@
 
 		<Card.Root>
 			<Card.Header class="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0">
-				<div class="min-w-0 flex-1 space-y-1.5">
+				<div class="min-w-0 flex-1 basis-56 space-y-1.5">
 					<Card.Title>Totals (from keg list)</Card.Title>
 					<Card.Description>Computed from every keg in the club's records.</Card.Description>
 				</div>

@@ -32,7 +32,7 @@
 {:else if hasMemberNumber}
 	<Badge
 		variant="secondary"
-		class={`flex min-w-[1.5rem] shrink-0 justify-center rounded-sm bg-emerald-100 px-1.5 py-0 text-[10px] text-emerald-700 tabular-nums dark:bg-emerald-950/40 dark:text-emerald-300 ${className}`}
+		class={`flex min-w-[1.5rem] shrink-0 justify-center rounded-sm bg-emerald-100 px-1.5 py-0 text-xs text-emerald-700 tabular-nums dark:bg-emerald-950/40 dark:text-emerald-300 ${className}`}
 	>
 		Member
 	</Badge>

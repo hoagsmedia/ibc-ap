@@ -7,19 +7,13 @@
 	import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
 	import InvitationProgressBadge from "$lib/components/dashboard/InvitationProgressBadge.svelte";
 	import { formatDateTime } from "$lib/utils";
-	import { CheckIcon, ClockIcon, Trash2Icon } from "@lucide/svelte/icons";
+	import { CheckIcon, ClockIcon, CopyIcon, Trash2Icon } from "@lucide/svelte/icons";
 	import { toast } from "svelte-sonner";
 
 	let { data }: { data: PageData } = $props();
 
-	const inviteNameCellClass =
-		"text-foreground min-w-0 max-w-[10rem] flex-1 truncate px-3 py-2 text-xs font-medium sm:max-w-[14rem]";
-	const inviteProgressCellClass = "w-[6rem] shrink-0 px-2 py-2 text-xs";
-	const inviteMetaCellClass =
-		"text-muted-foreground flex min-w-0 flex-1 items-center gap-x-2 truncate px-2 py-2 text-xs sm:px-3";
-	const inviteBadgeClass = "shrink-0 rounded-sm px-2 py-0.5 text-[10px] whitespace-nowrap";
-	const inviteTableDesktopGrid =
-		"sm:grid sm:grid-cols-[minmax(0,12rem)_6rem_minmax(0,1fr)_7.75rem]";
+	const rowClass =
+		"flex min-h-14 w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 text-left";
 
 	async function copyInviteLink(url: string) {
 		try {
@@ -59,6 +53,22 @@
 	}
 </script>
 
+{#snippet details(invitation: InvitationRow)}
+	<div class="min-w-0 flex-1 basis-48">
+		<p class="flex flex-wrap items-center gap-2 text-base font-semibold">
+			<span class="break-words">{invitation.invite_name?.trim() || "No name"}</span>
+			{#if invitation.used_by_id}
+				<InvitationProgressBadge
+					usedById={invitation.used_by_id}
+					redeemerMbr={invitation.redeemerMbr}
+					prospectMeetingCount={invitation.prospectMeetingCount}
+				/>
+			{/if}
+		</p>
+		<p class="text-muted-foreground text-sm">Made {formatDateTime(invitation.created_at)}</p>
+	</div>
+{/snippet}
+
 <svelte:head>
 	<title>Your invitations | Island Beer Club</title>
 	<meta name="description" content="All invitation links you have created" />
@@ -66,27 +76,18 @@
 
 <div class="mx-auto w-full max-w-5xl min-w-0">
 	<MemberHubPageHeader
-		title="Your invitations"
-		description="Every signup link you have created, newest first. Click an active row to copy its link."
+		title="Invitation links"
+		description="Links you made for new people, newest first. Tap one to copy it."
 	/>
 
 	<Card.Root class="ibc-hub-surface bg-card/50 dark:bg-card/35">
 		<Card.Content class="pt-6">
 			{#if data.invitations.length === 0}
 				<p class="text-muted-foreground py-8 text-center text-sm">
-					You haven’t created any invitation links yet.
+					You haven’t made any invitation links yet.
 				</p>
 			{:else}
-				<div
-					class={`text-muted-foreground hidden items-center gap-0 rounded-t-lg border border-b-0 px-0 text-xs font-semibold tracking-wide uppercase sm:grid ${inviteTableDesktopGrid}`}
-					aria-hidden="true"
-				>
-					<div class="px-3 py-2">Invite name</div>
-					<div class="px-2 py-2 text-center">Progress</div>
-					<div class="px-2 py-2 sm:px-3">Token / created</div>
-					<div class="px-3 py-2">Status</div>
-				</div>
-				<ul class="flex flex-col overflow-hidden rounded-b-lg border border-t-0" role="list">
+				<ul class="flex flex-col overflow-hidden rounded-lg border" role="list">
 					{#each data.invitations as invitation (invitation.token)}
 						{@const inviteUrl = `${data.baseUrl}/invite/${invitation.token}`}
 						{@const isExpired = Date.now() >= new Date(invitation.expires_at).getTime()}
@@ -95,119 +96,47 @@
 							{#if rowKind === "active"}
 								<button
 									type="button"
-									class={`hover:bg-muted/40 font-inherit focus-visible:ring-ring flex min-h-11 w-full flex-row flex-nowrap items-center gap-0 border-0 bg-transparent px-0 py-0 text-left outline-none focus-visible:ring-2 ${inviteTableDesktopGrid}`}
+									class="hover:bg-muted/40 focus-visible:ring-ring outline-none focus-visible:ring-2 {rowClass}"
 									aria-label="Copy invite link for {invitation.invite_name?.trim() ||
 										'this invite'}"
 									onclick={() => copyInviteLink(inviteUrl)}
 								>
-									<div class={inviteNameCellClass}>
-										<span class="truncate">{invitation.invite_name?.trim() || "—"}</span>
-									</div>
-									<div class={`${inviteProgressCellClass} flex items-center justify-center`}>
-										<InvitationProgressBadge
-											usedById={invitation.used_by_id}
-											redeemerMbr={invitation.redeemerMbr}
-											prospectMeetingCount={invitation.prospectMeetingCount}
-										/>
-									</div>
-									<div class={inviteMetaCellClass}>
-										<span class="shrink-0 font-mono tabular-nums"
-											>{invitation.token.slice(0, 8)}…</span
-										>
-										<span class="min-w-0 truncate"
-											>Created {formatDateTime(invitation.created_at)}</span
-										>
-									</div>
-									<div class="w-[7.75rem] shrink-0 px-3 py-2">
-										<Badge class={inviteBadgeClass}>
-											<ClockIcon class="mr-1 size-3" />
-											Active
+									{@render details(invitation)}
+									<div class="shrink-0">
+										<Badge>
+											<CopyIcon class="mr-1 size-3" />
+											Copy link
 										</Badge>
 									</div>
 								</button>
 							{:else if rowKind === "used"}
 								<a
 									href={`/members/${invitation.used_by_id}?back=invitations`}
-									class={`hover:bg-muted/40 focus-visible:ring-ring flex min-h-11 w-full flex-row flex-nowrap items-center gap-0 text-left opacity-90 outline-none focus-visible:ring-2 ${inviteTableDesktopGrid}`}
+									class="hover:bg-muted/40 focus-visible:ring-ring outline-none focus-visible:ring-2 {rowClass}"
 									aria-label="View profile for {invitation.invite_name?.trim() || 'used invite'}"
 								>
-									<div class={inviteNameCellClass}>
-										<span class="truncate">{invitation.invite_name?.trim() || "—"}</span>
-									</div>
-									<div class={`${inviteProgressCellClass} flex items-center justify-center`}>
-										<InvitationProgressBadge
-											usedById={invitation.used_by_id}
-											redeemerMbr={invitation.redeemerMbr}
-											prospectMeetingCount={invitation.prospectMeetingCount}
-										/>
-									</div>
-									<div class={inviteMetaCellClass}>
-										<span class="shrink-0 font-mono tabular-nums"
-											>{invitation.token.slice(0, 8)}…</span
-										>
-										<span class="min-w-0 truncate"
-											>Created {formatDateTime(invitation.created_at)}</span
-										>
-									</div>
-									<div class="w-[7.75rem] shrink-0 px-3 py-2">
-										<Badge variant="secondary" class={inviteBadgeClass}>
+									{@render details(invitation)}
+									<div class="shrink-0">
+										<Badge variant="secondary">
 											<CheckIcon class="mr-1 size-3" />
 											Used
 										</Badge>
 									</div>
 								</a>
 							{:else if rowKind === "inactive"}
-								<div
-									class={`flex min-h-11 flex-row flex-nowrap items-center gap-0 opacity-90 ${inviteTableDesktopGrid}`}
-								>
-									<div class={inviteNameCellClass}>
-										<span class="truncate">{invitation.invite_name?.trim() || "—"}</span>
-									</div>
-									<div class={`${inviteProgressCellClass} flex items-center justify-center`}>
-										<InvitationProgressBadge
-											usedById={invitation.used_by_id}
-											redeemerMbr={invitation.redeemerMbr}
-											prospectMeetingCount={invitation.prospectMeetingCount}
-										/>
-									</div>
-									<div class={inviteMetaCellClass}>
-										<span class="shrink-0 font-mono tabular-nums"
-											>{invitation.token.slice(0, 8)}…</span
-										>
-										<span class="min-w-0 truncate"
-											>Created {formatDateTime(invitation.created_at)}</span
-										>
-									</div>
-									<div class="w-[7.75rem] shrink-0 px-3 py-2">
-										<Badge variant="outline" class={inviteBadgeClass}>Unavailable</Badge>
+								<div class={rowClass}>
+									{@render details(invitation)}
+									<div class="shrink-0">
+										<Badge variant="outline">Unavailable</Badge>
 									</div>
 								</div>
 							{:else}
-								<div
-									class={`flex min-h-11 flex-row flex-nowrap items-center gap-0 opacity-90 ${inviteTableDesktopGrid}`}
-								>
-									<div class={inviteNameCellClass}>
-										<span class="truncate">{invitation.invite_name?.trim() || "—"}</span>
-									</div>
-									<div class={`${inviteProgressCellClass} flex items-center justify-center`}>
-										<InvitationProgressBadge
-											usedById={invitation.used_by_id}
-											redeemerMbr={invitation.redeemerMbr}
-											prospectMeetingCount={invitation.prospectMeetingCount}
-										/>
-									</div>
-									<div class={inviteMetaCellClass}>
-										<span class="shrink-0 font-mono tabular-nums"
-											>{invitation.token.slice(0, 8)}…</span
-										>
-										<span class="min-w-0 truncate"
-											>Created {formatDateTime(invitation.created_at)}</span
-										>
-									</div>
-									<div class="w-[7.75rem] shrink-0 px-3 py-2">
+								<div class={rowClass}>
+									{@render details(invitation)}
+									<div class="shrink-0">
 										<DropdownMenu.Root>
-											<DropdownMenu.Trigger class="inline-flex">
-												<Badge variant="destructive" class={`${inviteBadgeClass} cursor-pointer`}>
+											<DropdownMenu.Trigger class="inline-flex min-h-11 items-center">
+												<Badge variant="destructive" class="cursor-pointer">
 													<ClockIcon class="mr-1 size-3" />
 													Expired
 												</Badge>

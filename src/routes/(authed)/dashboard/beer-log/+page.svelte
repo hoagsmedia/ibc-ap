@@ -100,7 +100,7 @@
 						autocomplete="off"
 					>
 						<div class="grid gap-4 sm:grid-cols-2">
-							<div class="space-y-1.5">
+							<div class="space-y-2">
 								<Label for="beer_name">Beer</Label>
 								<Input
 									id="beer_name"
@@ -111,7 +111,7 @@
 									bind:value={beerName}
 								/>
 							</div>
-							<div class="space-y-1.5">
+							<div class="space-y-2">
 								<Label for="brewery"
 									>Brewery <span class="text-muted-foreground">(optional)</span></Label
 								>
@@ -125,9 +125,9 @@
 							</div>
 						</div>
 
-						<fieldset class="space-y-1.5">
-							<legend class="text-sm font-medium">Rating</legend>
-							<div class="flex items-center gap-1">
+						<fieldset class="space-y-2">
+							<legend class="text-base font-semibold">Rating (tap a star)</legend>
+							<div class="flex flex-wrap items-center gap-1">
 								{#each [1, 2, 3, 4, 5] as value (value)}
 									<label
 										class="focus-within:ring-ring cursor-pointer rounded p-0.5 focus-within:ring-2"
@@ -143,18 +143,18 @@
 										/>
 										<Star
 											class={cn(
-												"size-7 transition-colors",
+												"size-10 transition-colors",
 												value <= rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground"
 											)}
 										/>
 										<span class="sr-only">{value} star{value === 1 ? "" : "s"}</span>
 									</label>
 								{/each}
-								<span class="text-muted-foreground ml-2 text-sm">{RATING_LABELS[rating]}</span>
+								<span class="text-muted-foreground ml-2 text-base">{RATING_LABELS[rating]}</span>
 							</div>
 						</fieldset>
 
-						<div class="space-y-1.5">
+						<div class="space-y-2">
 							<Label for="note">Note <span class="text-muted-foreground">(optional)</span></Label>
 							<Textarea
 								id="note"
@@ -167,7 +167,7 @@
 							/>
 						</div>
 
-						<Button type="submit" class="gap-2" disabled={posting}>
+						<Button type="submit" size="lg" class="w-full gap-2" disabled={posting}>
 							<Beer class="size-4" />
 							{posting ? "Checking in…" : "Check in"}
 						</Button>
@@ -221,14 +221,14 @@
 										{item.note}
 									</p>
 								{/if}
-								<div class="flex items-center gap-2 pt-1">
+								<div class="flex flex-wrap items-center gap-2 pt-1">
 									<form method="POST" action="?/cheer" use:enhance={toastErrors}>
 										<input type="hidden" name="id" value={item.id} />
 										<Button
 											type="submit"
 											variant={item.cheered ? "secondary" : "ghost"}
 											size="sm"
-											class="h-8 gap-1.5 px-2"
+											class="gap-1.5"
 											disabled={item.user_id === data.user.id}
 											aria-pressed={item.cheered}
 											title={item.user_id === data.user.id
@@ -247,10 +247,11 @@
 												type="submit"
 												variant="ghost"
 												size="sm"
-												class="text-muted-foreground h-8 px-2"
+												class="text-muted-foreground"
 												aria-label="Delete check-in"
 											>
 												<Trash2 class="size-4" />
+												Delete
 											</Button>
 										</form>
 									{/if}

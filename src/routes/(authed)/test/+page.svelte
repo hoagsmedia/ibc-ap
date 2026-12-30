@@ -88,7 +88,7 @@
 								<div>
 									<Badge
 										variant="secondary"
-										class="rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase"
+										class="rounded-md px-2 py-0.5 text-xs font-semibold tracking-wide uppercase"
 									>
 										Question {questionIndex + 1}
 									</Badge>
@@ -110,9 +110,7 @@
 											disabled={loading}
 											class="text-primary focus:ring-primary mt-0.5 sm:mt-0"
 										/>
-										<span class="text-foreground text-sm leading-relaxed sm:text-[15px]"
-											>{option}</span
-										>
+										<span class="text-foreground text-sm leading-relaxed sm:text-sm">{option}</span>
 									</Label>
 								{/each}
 							</CardContent>
@@ -197,7 +195,8 @@
 												</p>
 												{#if !result.correct}
 													<p class="text-muted-foreground">
-														Correct answer: <span class="font-medium text-green-600"
+														Correct answer: <span
+															class="font-medium text-green-700 dark:text-green-400"
 															>{result.correctAnswer}</span
 														>
 													</p>
@@ -211,7 +210,7 @@
 										</div>
 										<div class="ml-4">
 											{#if result.correct}
-												<CheckCircle class="size-5 text-green-600" />
+												<CheckCircle class="size-5 text-green-700 dark:text-green-400" />
 											{:else}
 												<XCircle class="text-destructive size-5" />
 											{/if}

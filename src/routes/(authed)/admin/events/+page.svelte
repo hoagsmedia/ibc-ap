@@ -27,15 +27,15 @@
 	<title>Events Management - Island Beer Club Admin</title>
 </svelte:head>
 
-<div class="container mx-auto max-w-full px-4 py-8">
+<div class="mx-auto w-full max-w-5xl min-w-0">
 	<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
 		<div class="min-w-0">
-			<h1 class="text-3xl font-bold">Events Management</h1>
-			<p class="text-muted-foreground">Create and manage club events</p>
+			<h1 class="text-3xl font-bold">Events</h1>
+			<p class="text-muted-foreground">Add, change or remove club events</p>
 		</div>
 		<Button href="/admin/events/create" class="shrink-0 gap-2 sm:self-start">
 			<Plus class="h-4 w-4" />
-			Create Event
+			Add event
 		</Button>
 	</div>
 
@@ -49,7 +49,7 @@
 				<p class="text-muted-foreground mb-4">Get started by creating your first event.</p>
 				<Button href="/admin/events/create" class="gap-2">
 					<Plus class="h-4 w-4" />
-					Create Event
+					Add event
 				</Button>
 			</CardContent>
 		</Card>
@@ -58,10 +58,15 @@
 			{#each data.events as event (event.id)}
 				<Card class="min-w-0 overflow-hidden">
 					<CardHeader class="space-y-4">
-						<div class="flex min-w-0 flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
+						<div
+							class="flex min-w-0 flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6"
+						>
 							<div class="min-w-0 flex-1 space-y-1">
 								<div class="flex flex-wrap items-center gap-2">
 									<CardTitle class="text-xl">{event.title}</CardTitle>
+									{#if event.is_published !== 1}
+										<Badge variant="outline">Hidden</Badge>
+									{/if}
 									{#if event.members_only}
 										<Badge variant="secondary">Members only</Badge>
 									{/if}
@@ -94,20 +99,20 @@
 										size="sm"
 										disabled={loadingStates[event.id]}
 										class="max-w-full gap-1 {event.is_published === 1
-											? 'text-orange-600 hover:bg-orange-500/10 dark:text-orange-400 dark:hover:bg-orange-500/15'
-											: 'text-green-600 hover:bg-green-500/10 dark:text-green-400 dark:hover:bg-green-500/15'}"
+											? 'text-orange-800 hover:bg-orange-500/10 dark:text-orange-400 dark:hover:bg-orange-500/15'
+											: 'text-green-800 hover:bg-green-500/10 dark:text-green-400 dark:hover:bg-green-500/15'}"
 									>
 										{#if loadingStates[event.id]}
-											<Loader2 class="h-3 w-3 shrink-0 animate-spin" />
+											<Loader2 class="size-4 shrink-0 animate-spin" />
 											<span class="truncate"
-												>{event.is_published === 1 ? "Unpublishing..." : "Publishing..."}</span
+												>{event.is_published === 1 ? "Hiding…" : "Showing…"}</span
 											>
 										{:else if event.is_published === 1}
-											<EyeOff class="h-3 w-3 shrink-0" />
-											Unpublish
+											<EyeOff class="size-4 shrink-0" />
+											Hide from site
 										{:else}
-											<Eye class="h-3 w-3 shrink-0" />
-											Publish
+											<Eye class="size-4 shrink-0" />
+											Show on site
 										{/if}
 									</Button>
 								</form>
@@ -116,10 +121,10 @@
 								<Button
 									variant="outline"
 									size="sm"
-									class="text-destructive gap-1 hover:bg-destructive hover:text-destructive-foreground"
+									class="text-destructive hover:bg-destructive hover:text-destructive-foreground gap-1"
 									onclick={() => (eventToDelete = event.id)}
 								>
-									<Trash2 class="h-3 w-3 shrink-0" />
+									<Trash2 class="size-4 shrink-0" />
 									Delete
 								</Button>
 								<Button
@@ -128,7 +133,7 @@
 									size="sm"
 									class="gap-1"
 								>
-									<Edit class="h-3 w-3 shrink-0" />
+									<Edit class="size-4 shrink-0" />
 									Edit
 								</Button>
 							</div>
@@ -176,13 +181,13 @@
 	<Dialog.Root open={true} onOpenChange={() => (eventToDelete = null)}>
 		<Dialog.Content>
 			<Dialog.Header>
-				<Dialog.Title>Delete Event</Dialog.Title>
+				<Dialog.Title>Delete this event?</Dialog.Title>
 				<Dialog.Description>
-					Are you sure you want to delete "{eventTitle}"? This action cannot be undone and will
-					permanently remove the event from the system.
+					“{eventTitle}” will be gone for good. You can’t undo this. To keep it for later, hide it
+					from the site instead.
 				</Dialog.Description>
 			</Dialog.Header>
-			<div class="flex justify-end gap-3 pt-6">
+			<div class="flex flex-wrap justify-end gap-3 pt-4">
 				<Button variant="outline" onclick={() => (eventToDelete = null)}>Cancel</Button>
 				<form
 					method="POST"

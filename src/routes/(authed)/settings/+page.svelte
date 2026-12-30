@@ -5,6 +5,7 @@
 	import * as Card from "$lib/components/ui/card";
 	import * as Dialog from "$lib/components/ui/dialog/index.js";
 	import { Button } from "$lib/components/ui/button/index.js";
+	import TextSizeToggle from "$lib/components/TextSizeToggle.svelte";
 	import ProfileForm from "./profile-form.svelte";
 	import UpdatePasswordForm from "./update-password-form.svelte";
 	import { Trash2 } from "@lucide/svelte";
@@ -80,15 +81,24 @@
 </svelte:head>
 
 <div class="mx-auto w-full max-w-2xl">
-	<MemberHubPageHeader
-		title="Profile Settings"
-		description="Update your profile information and upload a profile image."
-	/>
+	<MemberHubPageHeader title="Settings" description="Change your details or your password." />
 
 	<div class="space-y-8">
+		<Card.Root class="ibc-hub-surface bg-card/50 dark:bg-card/35 rounded-lg shadow-sm">
+			<Card.Header>
+				<Card.Title>Text size</Card.Title>
+				<Card.Description>
+					Large, bold text is easier to read. Your choice is saved on this device only.
+				</Card.Description>
+			</Card.Header>
+			<Card.Content>
+				<TextSizeToggle showLabel class="w-full sm:w-auto" />
+			</Card.Content>
+		</Card.Root>
+
 		<!-- Profile Image Section (Admins only) -->
 		{#if data.user.role === "admin"}
-			<Card.Root class="ibc-hub-surface bg-card/50 dark:bg-card/35 rounded-lg p-6 shadow-sm">
+			<Card.Root class="ibc-hub-surface bg-card/50 dark:bg-card/35 rounded-lg shadow-sm">
 				<Card.Content class="flex flex-col items-center justify-center gap-4 py-6">
 					<Avatar
 						class="border-primary size-32 rounded-full border-4 shadow"
@@ -106,17 +116,17 @@
 					<div class="w-full max-w-xs">
 						<label
 							for="profile-image-upload"
-							class="text-card-foreground mb-2 block text-left text-sm font-medium"
+							class="text-card-foreground mb-2 block text-left text-base font-semibold"
 						>
-							Upload new profile image
+							Your picture
 						</label>
 						<div
-							class="rounded-lg border-2 border-dashed border-gray-300 p-6 text-center transition-colors hover:border-gray-400"
+							class="border-input hover:border-primary rounded-lg border-2 border-dashed p-6 text-center transition-colors"
 						>
 							{#if uploading}
 								<div class="flex items-center justify-center">
 									<div class="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
-									<span class="text-muted-foreground ml-3 text-sm">Uploading...</span>
+									<span class="text-muted-foreground ml-3 text-sm">Uploading…</span>
 								</div>
 							{:else}
 								<input
@@ -128,7 +138,7 @@
 									class="hidden"
 								/>
 								<div class="flex flex-wrap justify-center gap-2">
-									<Button onclick={handleUploadClick} type="button">Choose Image</Button>
+									<Button onclick={handleUploadClick} type="button">Choose a picture</Button>
 									{#if data.user.img}
 										<Button
 											variant="destructive"
@@ -136,18 +146,18 @@
 											onclick={() => (deleteImageDialogOpen = true)}
 										>
 											<Trash2 class="size-4" />
-											Delete Image
+											Remove picture
 										</Button>
 									{/if}
 								</div>
 							{/if}
 						</div>
-						<p class="text-muted-foreground mt-1 text-xs">PNG, JPG, GIF up to 8MB</p>
+						<p class="text-muted-foreground mt-2 text-sm">Up to 8 MB</p>
 					</div>
 				</Card.Content>
 			</Card.Root>
 		{:else}
-			<Card.Root class="ibc-hub-surface bg-card/50 dark:bg-card/35 rounded-lg p-6 shadow-sm">
+			<Card.Root class="ibc-hub-surface bg-card/50 dark:bg-card/35 rounded-lg shadow-sm">
 				<Card.Content class="flex flex-col items-center justify-center gap-4 py-6">
 					<Avatar
 						class="border-primary size-32 rounded-full border-4 shadow"
@@ -179,7 +189,7 @@
 		<Dialog.Header>
 			<Dialog.Title class="text-destructive flex items-center gap-2">
 				<Trash2 class="size-5" />
-				Delete profile image?
+				Remove your picture?
 			</Dialog.Title>
 			<Dialog.Description>
 				This will remove the current profile image. You can upload a new one anytime.

@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Normal text and field sizes, for people who turn large text off (see text-size.svelte.ts) */
+@custom-variant std (&:is(html[data-text="standard"] *));
 
 @import "uploadthing/tw/v4";
 @source "../node_modules/@uploadthing/svelte/dist";
@@ -29,12 +31,13 @@
 	--accent-foreground: oklch(0.26 0.04 110);
 
 	--muted: oklch(0.935 0.018 95);
-	--muted-foreground: oklch(0.45 0.025 95);
+	--muted-foreground: oklch(0.4 0.025 95);
 
 	--destructive: oklch(0.52 0.2 28);
 
-	--border: oklch(0.88 0.022 95 / 0.9);
-	--input: oklch(0.91 0.02 95);
+	--border: oklch(0.82 0.025 95);
+	/* Field outlines: at least 3:1 against the card so fields are easy to find */
+	--input: oklch(0.6 0.03 95);
 	--ring: oklch(0.55 0.14 72);
 
 	--chart-1: oklch(0.58 0.15 72);
@@ -100,12 +103,12 @@
 	--accent-foreground: oklch(0.95 0.015 95);
 
 	--muted: oklch(0.22 0.018 95);
-	--muted-foreground: oklch(0.72 0.022 90);
+	--muted-foreground: oklch(0.8 0.022 90);
 
 	--destructive: oklch(0.64 0.2 28);
 
 	--border: oklch(0.34 0.025 95 / 0.55);
-	--input: oklch(0.26 0.022 95 / 0.92);
+	--input: oklch(0.58 0.025 95);
 	--ring: oklch(0.76 0.12 72);
 
 	--chart-1: oklch(0.76 0.14 72);
@@ -184,6 +187,24 @@
 	--ibc-fill-forest-deep: #285548;
 }
 
+/* Larger reading sizes than Tailwind's defaults: many members and admins are in their 70s. */
+@theme {
+	--font-weight-normal: 500;
+	--font-weight-medium: 600;
+	--font-weight-semibold: 700;
+	--font-weight-bold: 800;
+	--text-xs: 1rem;
+	--text-xs--line-height: 1.4;
+	--text-sm: 1.125rem;
+	--text-sm--line-height: 1.5;
+	--text-base: 1.25rem;
+	--text-base--line-height: 1.55;
+	--text-lg: 1.375rem;
+	--text-lg--line-height: 1.5;
+	--text-xl: 1.5rem;
+	--text-xl--line-height: 1.4;
+}
+
 @theme inline {
 	--radius-sm: calc(var(--radius) - 4px);
 	--radius-md: calc(var(--radius) - 2px);
@@ -245,6 +266,23 @@
 }
 
 @layer base {
+	/* Large, bold text is the default. This puts the usual sizes and weights back. */
+	html[data-text="standard"] {
+		--text-xs: 0.8125rem;
+		--text-xs--line-height: 1.4;
+		--text-sm: 0.875rem;
+		--text-sm--line-height: 1.45;
+		--text-base: 1rem;
+		--text-base--line-height: 1.5;
+		--text-lg: 1.125rem;
+		--text-lg--line-height: 1.5;
+		--text-xl: 1.25rem;
+		--text-xl--line-height: 1.4;
+		--font-weight-normal: 400;
+		--font-weight-medium: 500;
+		--font-weight-semibold: 600;
+		--font-weight-bold: 700;
+	}
 	html {
 		scrollbar-gutter: stable;
 	}
@@ -252,7 +290,7 @@
 		@apply border-border outline-ring/50;
 	}
 	body {
-		@apply bg-background text-foreground;
+		@apply bg-background text-foreground text-base font-normal;
 	}
 
 	/*
@@ -287,11 +325,7 @@
 		background:
 			radial-gradient(ellipse 100% 85% at 100% 0%, oklch(0.72 0.12 72 / 0.18) 0%, transparent 58%),
 			radial-gradient(ellipse 85% 70% at 0% 100%, oklch(0.65 0.08 145 / 0.14) 0%, transparent 52%),
-			linear-gradient(
-				165deg,
-				oklch(0.97 0.02 95 / 0.97) 0%,
-				oklch(0.94 0.025 100 / 0.98) 100%
-			);
+			linear-gradient(165deg, oklch(0.97 0.02 95 / 0.97) 0%, oklch(0.94 0.025 100 / 0.98) 100%);
 	}
 
 	.dark .ibc-lounge-hero {
@@ -326,16 +360,8 @@
 				oklch(0.78 0.04 135 / 0.05) 44%,
 				transparent 68%
 			),
-			radial-gradient(
-				ellipse 135% 120% at 98% 100%,
-				oklch(0.7 0.08 142 / 0.14),
-				transparent 62%
-			),
-			radial-gradient(
-				ellipse 95% 80% at 88% 88%,
-				oklch(0.75 0.06 130 / 0.1),
-				transparent 64%
-			);
+			radial-gradient(ellipse 135% 120% at 98% 100%, oklch(0.7 0.08 142 / 0.14), transparent 62%),
+			radial-gradient(ellipse 95% 80% at 88% 88%, oklch(0.75 0.06 130 / 0.1), transparent 64%);
 	}
 
 	.dark .ibc-sidebar-atmosphere {
@@ -346,21 +372,9 @@
 				oklch(0.23 0.032 135 / 0.06) 44%,
 				transparent 68%
 			),
-			radial-gradient(
-				ellipse 135% 120% at 98% 100%,
-				oklch(0.36 0.058 142 / 0.32),
-				transparent 62%
-			),
-			radial-gradient(
-				ellipse 95% 80% at 88% 88%,
-				oklch(0.29 0.045 130 / 0.17),
-				transparent 64%
-			),
-			radial-gradient(
-				ellipse 55% 45% at 72% 65%,
-				oklch(0.24 0.034 138 / 0.09),
-				transparent 68%
-			);
+			radial-gradient(ellipse 135% 120% at 98% 100%, oklch(0.36 0.058 142 / 0.32), transparent 62%),
+			radial-gradient(ellipse 95% 80% at 88% 88%, oklch(0.29 0.045 130 / 0.17), transparent 64%),
+			radial-gradient(ellipse 55% 45% at 72% 65%, oklch(0.24 0.034 138 / 0.09), transparent 68%);
 	}
 
 	/*
@@ -371,11 +385,7 @@
 		background:
 			radial-gradient(ellipse 100% 85% at 100% 0%, oklch(0.72 0.12 72 / 0.14) 0%, transparent 58%),
 			radial-gradient(ellipse 85% 70% at 0% 100%, oklch(0.65 0.08 145 / 0.11) 0%, transparent 52%),
-			linear-gradient(
-				165deg,
-				oklch(0.985 0.014 95) 0%,
-				oklch(0.965 0.022 100) 100%
-			);
+			linear-gradient(165deg, oklch(0.985 0.014 95) 0%, oklch(0.965 0.022 100) 100%);
 	}
 
 	.dark .ibc-member-hub-canvas {
@@ -387,7 +397,7 @@
 
 	/* Subtle frosted panel for tables and dense admin surfaces */
 	.ibc-hub-surface {
-		@apply rounded-xl border border-border/45 bg-card/40 shadow-sm backdrop-blur-md;
+		@apply border-border/45 bg-card/40 rounded-xl border shadow-sm backdrop-blur-md;
 		@apply dark:border-border/35 dark:bg-card/28;
 	}
 
@@ -404,7 +414,10 @@
 		box-shadow:
 			0 1px 2px oklch(0 0 0 / 0.04),
 			inset 0 1px 0 oklch(1 0 0 / 0.12);
-		transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease,
+			box-shadow 0.15s ease;
 	}
 
 	.hub-back-chip:hover {

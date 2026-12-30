@@ -20,10 +20,7 @@
 	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<section
-	class="text-foreground w-full py-10 md:py-14"
-	aria-labelledby="foodog-heading"
->
+<section class="text-foreground w-full py-10 md:py-14" aria-labelledby="foodog-heading">
 	<!-- Soft frame: calm without breaking the public layout shell -->
 	<div
 		class="border-border/60 bg-card/40 ring-border/40 rounded-3xl border px-5 py-8 shadow-sm ring-1 md:px-10 md:py-12"
@@ -36,7 +33,9 @@
 			>
 				Foo Dogs
 			</h1>
-			<p class="text-muted-foreground mx-auto max-w-lg text-pretty text-sm leading-relaxed md:text-base">
+			<p
+				class="text-muted-foreground mx-auto max-w-lg text-sm leading-relaxed text-pretty md:text-base"
+			>
 				Also called <span class="text-foreground/90">Chinese guardian lions</span>—pairs of stone
 				figures that watch over doorways, not dogs at all, despite the nickname.
 			</p>
@@ -58,32 +57,33 @@
 					/>
 				</div>
 				<figcaption class="text-muted-foreground text-center text-xs leading-relaxed md:text-sm">
-					One of a pair—often placed to greet visitors and mark the threshold between outside and in.
+					One of a pair—often placed to greet visitors and mark the threshold between outside and
+					in.
 				</figcaption>
 			</figure>
 
 			<div class="grid gap-10 md:grid-cols-12 md:items-start md:gap-12">
 				<div
-					class="text-muted-foreground order-1 max-w-prose space-y-6 text-[0.95rem] leading-[1.75] md:order-2 md:col-span-7 md:justify-self-end"
+					class="text-muted-foreground order-1 max-w-prose space-y-6 text-sm leading-[1.75] md:order-2 md:col-span-7 md:justify-self-end"
 				>
 					<p>
-						Foo Dogs, also known as Chinese guardian lions, are a common representation of protection in
-						Chinese culture. Traditionally placed in front of palaces, temples, and homes, Foo Dogs are
-						believed to ward off evil spirits and bring good fortune. Despite their name, Foo Dogs are
-						actually lions, not dogs.
+						Foo Dogs, also known as Chinese guardian lions, are a common representation of
+						protection in Chinese culture. Traditionally placed in front of palaces, temples, and
+						homes, Foo Dogs are believed to ward off evil spirits and bring good fortune. Despite
+						their name, Foo Dogs are actually lions, not dogs.
 					</p>
 					<p>
-						The male Foo Dog is typically depicted with a ball under his paw, symbolizing the world or
-						power, while the female often has a cub, representing nurture and the cycle of life. Foo
-						Dogs are always presented in pairs, with the male on the right and the female on the left
-						when facing the entrance.
+						The male Foo Dog is typically depicted with a ball under his paw, symbolizing the world
+						or power, while the female often has a cub, representing nurture and the cycle of life.
+						Foo Dogs are always presented in pairs, with the male on the right and the female on the
+						left when facing the entrance.
 					</p>
 					<blockquote
-						class="border-primary/25 from-muted/20 text-foreground/85 relative rounded-2xl border-l-2 bg-gradient-to-br to-transparent py-4 pr-4 pl-5 text-[0.92rem] leading-relaxed italic md:text-[0.95rem]"
+						class="border-primary/25 from-muted/20 text-foreground/85 relative rounded-2xl border-l-2 bg-gradient-to-br to-transparent py-4 pr-4 pl-5 text-sm leading-relaxed italic md:text-sm"
 					>
 						In the context of Island Beer Club, Foo Dogs are a fun nod to tradition and
-						protection—guarding our gatherings and ensuring good times for all. Next time you see a Foo
-						Dog, give it a nod for good luck!
+						protection—guarding our gatherings and ensuring good times for all. Next time you see a
+						Foo Dog, give it a nod for good luck!
 					</blockquote>
 				</div>
 

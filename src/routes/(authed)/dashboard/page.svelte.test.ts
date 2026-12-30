@@ -65,7 +65,7 @@ function dashboardData(overrides: Record<string, unknown> = {}) {
 }
 
 function rolloutCard() {
-	const heading = screen.getByText("Existing member rollout");
+	const heading = screen.getByText("Invite current members");
 	const card = heading.closest('[data-slot="card"]');
 	if (!(card instanceof HTMLElement)) throw new Error("rollout card not found");
 	return card;
@@ -84,7 +84,7 @@ describe("dashboard: existing member rollout card", () => {
 		const row = badge.parentElement as HTMLElement;
 		expect(row.lastElementChild).toBe(badge);
 		expect(row.firstElementChild).toContainElement(
-			within(card).getByText("Existing member rollout")
+			within(card).getByText("Invite current members")
 		);
 	});
 
@@ -103,7 +103,7 @@ describe("dashboard: existing member rollout card", () => {
 			"placeholder",
 			"Type at least 2 characters"
 		);
-		expect(card).toHaveTextContent("Email website activation links to current members.");
+		expect(card).toHaveTextContent("Help current members sign in to this site.");
 	});
 
 	test("shows the empty population state in the badge", () => {
@@ -165,7 +165,7 @@ describe("dashboard: simplified copy", () => {
 	test("hides the rollout card when the loader does not show it", () => {
 		const data = dashboardData();
 		render(Page, { data: { ...data, memberRollout: undefined } as never });
-		expect(screen.queryByText("Existing member rollout")).toBeNull();
+		expect(screen.queryByText("Invite current members")).toBeNull();
 	});
 
 	test("keeps the acceptance requirement for prospects without a member number", () => {

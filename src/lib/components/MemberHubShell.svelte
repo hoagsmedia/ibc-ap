@@ -9,6 +9,7 @@
 	import { Input } from "$lib/components/ui/input";
 	import { Separator } from "$lib/components/ui/separator";
 	import * as DropdownMenu from "$lib/components/ui/dropdown-menu";
+	import TextSizeToggle from "$lib/components/TextSizeToggle.svelte";
 	import Avatar from "$lib/components/Avatar.svelte";
 	import { toggleMode } from "mode-watcher";
 	import { enhance } from "$app/forms";
@@ -56,8 +57,8 @@
 		if (pathname.startsWith("/members")) return "Members";
 		if (pathname.startsWith("/settings")) return "Settings";
 		if (pathname === "/admin/stats") return "Club stats";
-		if (pathname.startsWith("/admin/stats/beer-consumed")) return "Manage Beer Consumed";
-		if (pathname.startsWith("/admin/stats/keg-credits")) return "Manage Keg Credits";
+		if (pathname.startsWith("/admin/stats/beer-consumed")) return "Manage kegs";
+		if (pathname.startsWith("/admin/stats/keg-credits")) return "Manage keg credits";
 		if (pathname.startsWith("/admin/events")) return "Events";
 		if (pathname.startsWith("/admin/test-questions")) return "Test questions";
 		if (pathname.startsWith("/admin")) return "Club admin";
@@ -79,7 +80,7 @@
 	<Sidebar.Root collapsible="icon" class="border-sidebar-border border-r">
 		<Sidebar.Header
 			class={cn(
-				"shrink-0 overflow-hidden px-3 pt-5 pb-4 transition-[max-height,padding,gap,margin] duration-200 ease-out",
+				"shrink-0 overflow-hidden px-3 pt-3 pb-1 transition-[max-height,padding,gap,margin] duration-200 ease-out",
 				"max-h-[min(320px,42vh)]",
 				"group-data-[collapsible=icon]:pointer-events-none group-data-[collapsible=icon]:max-h-0 group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:!p-0",
 				/* Layout: keep header block height until rail is 100% icon width — nav stays put */
@@ -103,19 +104,13 @@
 				>
 					<img
 						src={memberHubLogoUrl}
-						alt=""
+						alt="Island Beer Club home"
 						width="862"
 						height="475"
 						decoding="async"
 						fetchpriority="low"
-						class="h-auto w-[min(90%,15rem)] max-w-full shrink-0 object-contain dark:brightness-[0.88] dark:saturate-[0.92]"
+						class="h-auto w-[min(72%,11rem)] max-w-full shrink-0 object-contain dark:brightness-[0.88] dark:saturate-[0.92]"
 					/>
-					<div class="flex w-full min-w-0 flex-col leading-tight">
-						<span class="text-foreground w-full truncate text-sm font-semibold tracking-tight"
-							>Island Beer Club</span
-						>
-						<span class="text-muted-foreground w-full truncate text-xs">Member hub</span>
-					</div>
 				</a>
 			</div>
 		</Sidebar.Header>
@@ -123,7 +118,7 @@
 			<Sidebar.Group>
 				<Sidebar.GroupLabel>Navigate</Sidebar.GroupLabel>
 				<Sidebar.GroupContent>
-					<Sidebar.Menu>
+					<Sidebar.Menu class="gap-0">
 						<Sidebar.MenuItem>
 							<Sidebar.MenuButton
 								isActive={navActive("/dashboard", true)}
@@ -242,16 +237,16 @@
 				<Sidebar.Group>
 					<Sidebar.GroupLabel>Admin</Sidebar.GroupLabel>
 					<Sidebar.GroupContent>
-						<Sidebar.Menu>
+						<Sidebar.Menu class="gap-0">
 							<Sidebar.MenuItem>
 								<Sidebar.MenuButton
 									isActive={navActive("/admin/events")}
-									tooltipContent="Manage Events"
+									tooltipContent="Manage events"
 								>
 									{#snippet child({ props })}
 										<a href="/admin/events" {...props}>
 											<CalendarDays />
-											<span>Manage Events</span>
+											<span>Manage events</span>
 										</a>
 									{/snippet}
 								</Sidebar.MenuButton>
@@ -285,12 +280,12 @@
 							<Sidebar.MenuItem>
 								<Sidebar.MenuButton
 									isActive={navActive("/admin/stats/beer-consumed")}
-									tooltipContent="Manage Beer Consumed"
+									tooltipContent="Manage kegs"
 								>
 									{#snippet child({ props })}
 										<a href="/admin/stats/beer-consumed" {...props}>
 											<Beer />
-											<span>Manage Beer Consumed</span>
+											<span>Manage kegs</span>
 										</a>
 									{/snippet}
 								</Sidebar.MenuButton>
@@ -298,12 +293,12 @@
 							<Sidebar.MenuItem>
 								<Sidebar.MenuButton
 									isActive={navActive("/admin/stats/keg-credits")}
-									tooltipContent="Manage Keg Credits"
+									tooltipContent="Manage keg credits"
 								>
 									{#snippet child({ props })}
 										<a href="/admin/stats/keg-credits" {...props}>
 											<Package />
-											<span>Manage Keg Credits</span>
+											<span>Manage keg credits</span>
 										</a>
 									{/snippet}
 								</Sidebar.MenuButton>
@@ -327,7 +322,7 @@
 			{/if}
 		</Sidebar.Content>
 		<Sidebar.Footer class="p-2">
-			<Sidebar.Menu>
+			<Sidebar.Menu class="gap-0">
 				<Sidebar.MenuItem>
 					<Sidebar.MenuButton tooltipContent="Main site">
 						{#snippet child({ props })}
@@ -344,18 +339,20 @@
 	</Sidebar.Root>
 	<Sidebar.Inset class="ibc-member-hub-canvas flex min-h-svh min-w-0 flex-1 flex-col">
 		<header
-			class="border-border/50 bg-card/35 supports-[backdrop-filter]:bg-card/25 sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-md md:px-4"
+			class="border-border/50 bg-card/35 supports-[backdrop-filter]:bg-card/25 sticky top-0 z-40 flex h-16 shrink-0 items-center gap-2 border-b px-3 backdrop-blur-md md:px-4"
 		>
 			<Sidebar.Trigger class="-ml-1" />
-			<Separator orientation="vertical" class="mr-1 h-6" />
+			<Separator orientation="vertical" class="mr-1 h-6 max-sm:hidden" />
 			<div class="flex min-w-0 flex-1 items-center gap-3">
-				<h1 class="text-foreground truncate text-sm font-semibold md:text-base">{headerTitle}</h1>
+				<h1 class="text-foreground truncate text-base font-semibold max-sm:sr-only">
+					{headerTitle}
+				</h1>
 				<div class="ml-auto flex items-center gap-1.5 md:gap-2">
 					{#if canAccessExclusiveFeatures}
 						<form
 							action="/dashboard/members"
 							role="search"
-							class="relative hidden w-full max-w-[min(100%,18rem)] md:block"
+							class="relative hidden w-full max-w-[min(100%,18rem)] lg:block"
 						>
 							<Search
 								class="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2"
@@ -366,15 +363,16 @@
 								name="search"
 								required
 								placeholder="Search members…"
-								class="border-border/60 bg-muted/30 focus-visible:ring-primary/40 h-9 pl-9 text-sm shadow-none"
+								class="border-border/60 bg-muted/30 focus-visible:ring-primary/40 h-11 pl-10 shadow-none"
 								aria-label="Search members"
 							/>
 						</form>
 					{/if}
+					<TextSizeToggle />
 					<Button
 						variant="ghost"
 						size="icon"
-						class="text-muted-foreground hover:text-foreground hover:bg-muted/50 relative size-9"
+						class="text-muted-foreground hover:text-foreground hover:bg-muted/50 relative size-11"
 						onclick={() => toggleMode()}
 						aria-label="Toggle theme"
 					>
@@ -393,11 +391,11 @@
 										{...props}
 										variant="outline"
 										size="sm"
-										class="border-border/60 bg-card/50 hover:bg-muted/40 h-9 gap-2 px-2 shadow-sm"
+										class="border-border/60 bg-card/50 hover:bg-muted/40 h-11 gap-2 px-2 shadow-sm"
 									>
 										<Avatar class="size-7 rounded-md" name={user.name} img={user.img} />
 										<span
-											class="text-foreground hidden max-w-[8rem] truncate text-xs font-medium sm:inline"
+											class="text-foreground hidden max-w-[8rem] truncate text-sm font-medium lg:inline"
 											>{user.name}</span
 										>
 										<ChevronsUpDown class="text-muted-foreground size-4 opacity-70" />

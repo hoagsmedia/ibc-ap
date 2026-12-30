@@ -12,15 +12,7 @@
 	import { Input } from "$lib/components/ui/input/index.js";
 	import DatePickerField from "$lib/components/DatePickerField.svelte";
 	import { Textarea } from "$lib/components/ui/textarea/index.js";
-	import {
-		ArrowLeft,
-		Check,
-		Trash2,
-		KeyRound,
-		ShieldCheck,
-		UserRound,
-		NotebookPen
-	} from "@lucide/svelte";
+	import { ArrowLeft, Check, Trash2, KeyRound } from "@lucide/svelte";
 	import { toast } from "svelte-sonner";
 	import { toastAdminActionFailure } from "$lib/admin-action-toast";
 	import { memberSchema } from "./edit-member-schema";
@@ -309,17 +301,16 @@
 	<title>Edit {data.member.name} | IBC Admin</title>
 </svelte:head>
 
-<div class="flex w-full min-w-0 flex-col gap-6">
+<div class="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6">
 	<div class="flex flex-wrap items-start justify-between gap-4">
 		<div class="min-w-0">
-			<h1 class="min-w-0 text-3xl font-bold">Edit Member Profile</h1>
-			<p class="text-muted-foreground text-sm">Update member information and account details.</p>
+			<h1 class="min-w-0 text-3xl font-bold">Edit {data.member.name}</h1>
 		</div>
-		<div class="flex items-center gap-2">
+		<div class="flex flex-wrap items-center gap-2">
 			<Button
 				href={`/members/${data.member.id}?back=${data.backLink.key}`}
 				variant="outline"
-				size="sm">View Member Profile</Button
+				size="sm">View profile</Button
 			>
 			<HubBackLink href={data.backLink.href} size="sm" class="shrink-0 gap-2">
 				<ArrowLeft class="size-4" />
@@ -329,10 +320,9 @@
 	</div>
 
 	<!-- Profile Image Section -->
-	<Card.Root class="mb-6">
+	<Card.Root>
 		<Card.Header>
-			<Card.Title>Profile Image</Card.Title>
-			<Card.Description>Update the member's profile picture</Card.Description>
+			<Card.Title>Picture</Card.Title>
 		</Card.Header>
 		<Card.Content>
 			<div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
@@ -347,14 +337,14 @@
 				<Field.Set class="flex-1">
 					<Field.Group>
 						<Field.Field>
-							<Field.Label for="profile-image-upload">Upload new profile image</Field.Label>
+							<Field.Label for="profile-image-upload" class="sr-only">New picture</Field.Label>
 							<div
-								class="rounded-lg border-2 border-dashed border-gray-300 p-6 text-center transition-colors hover:border-gray-400"
+								class="border-input hover:border-primary rounded-lg border-2 border-dashed p-6 text-center transition-colors"
 							>
 								{#if uploading}
 									<div class="flex items-center justify-center">
 										<div class="border-primary h-8 w-8 animate-spin rounded-full border-b-2"></div>
-										<span class="text-muted-foreground ml-3 text-sm">Uploading...</span>
+										<span class="text-muted-foreground ml-3 text-sm">Uploading…</span>
 									</div>
 								{:else}
 									<input
@@ -367,7 +357,7 @@
 									/>
 									<div class="flex flex-wrap justify-center gap-2">
 										<Button variant="outline" onclick={handleUploadClick} type="button">
-											Choose Image
+											Choose a picture
 										</Button>
 										{#if data.member?.img || $formData.img}
 											<Button
@@ -376,13 +366,13 @@
 												type="button"
 											>
 												<Trash2 class="size-4" />
-												Delete Image
+												Remove picture
 											</Button>
 										{/if}
 									</div>
 								{/if}
 							</div>
-							<Field.Description>PNG, JPG, GIF up to 8MB</Field.Description>
+							<Field.Description>Up to 8 MB</Field.Description>
 						</Field.Field>
 					</Field.Group>
 				</Field.Set>
@@ -394,247 +384,141 @@
 	<form bind:this={memberEditFormEl} method="POST" action="?/update" use:enhance class="space-y-6">
 		<input type="hidden" name="id" value={$formData.id} />
 
-		<div class="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
-			<Card.Root>
-				<Card.Header>
-					<Card.Title class="flex items-center gap-2">
-						<UserRound class="text-muted-foreground size-4" />
-						Member Information
-					</Card.Title>
-				</Card.Header>
-				<Card.Content class="space-y-6">
-					<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-						<Form.Field {form} name="name">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Name *</Form.Label>
-									<Input {...props} bind:value={$formData.name} />
-								{/snippet}
-							</Form.Control>
-							<Form.Description>The member's full name.</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Contact details</Card.Title>
+			</Card.Header>
+			<Card.Content class="grid grid-cols-1 gap-6 md:grid-cols-2">
+				<Form.Field {form} name="name">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Full name</Form.Label>
+							<Input {...props} bind:value={$formData.name} />
+						{/snippet}
+					</Form.Control>
+					<Form.FieldErrors />
+				</Form.Field>
 
-						<Form.Field {form} name="email">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Email *</Form.Label>
-									<Input type="email" {...props} bind:value={$formData.email} />
-								{/snippet}
-							</Form.Control>
-							<Form.Description>Primary email address.</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
+				<Form.Field {form} name="email">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Email</Form.Label>
+							<Input type="email" {...props} bind:value={$formData.email} />
+						{/snippet}
+					</Form.Control>
+					<Form.FieldErrors />
+				</Form.Field>
 
-						<Form.Field {form} name="mbr">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Member Number *</Form.Label>
-									<Input type="number" step="0.1" {...props} bind:value={$formData.mbr} />
-								{/snippet}
-							</Form.Control>
-							<Form.Description>Unique member identifier.</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
+				<Form.Field {form} name="phone">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Phone (optional)</Form.Label>
+							<Input type="tel" {...props} bind:value={$formData.phone} />
+						{/snippet}
+					</Form.Control>
+					<Form.FieldErrors />
+				</Form.Field>
 
-						<Form.Field {form} name="msd" class="min-w-0">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Member Since *</Form.Label>
-									<DatePickerField
-										id={props.id}
-										name={props.name}
-										aria-invalid={props["aria-invalid"]}
-										bind:value={$formData.msd}
-										class="max-w-full min-w-0"
-									/>
-								{/snippet}
-							</Form.Control>
-							<Form.Description>Date when membership started.</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
-
-						<Form.Field {form} name="phone">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Phone</Form.Label>
-									<Input type="tel" {...props} bind:value={$formData.phone} />
-								{/snippet}
-							</Form.Control>
-							<Form.Description>Contact phone number.</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
-
-						<Form.Field {form} name="role">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Role *</Form.Label>
-									<Select.Root type="single" bind:value={$formData.role} name={props.name}>
-										<Select.Trigger class="w-40" {...props}>
-											{$formData.role
-												? $formData.role.charAt(0).toUpperCase() + $formData.role.slice(1)
-												: "Select Role"}
-										</Select.Trigger>
-										<Select.Content>
-											<Select.Group>
-												<Select.Item value="guest" label="Guest">Guest</Select.Item>
-												<Select.Item value="member" label="Member">Member</Select.Item>
-												<Select.Item value="admin" label="Admin">Admin</Select.Item>
-											</Select.Group>
-										</Select.Content>
-									</Select.Root>
-								{/snippet}
-							</Form.Control>
-							<Form.Description
-								>Changing this status updates member site privileges.</Form.Description
-							>
-							<Form.FieldErrors />
-						</Form.Field>
-
-						<Form.Field {form} name="dops_date" class="min-w-0">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>DOPS</Form.Label>
-									<Input
-										type="text"
-										{...props}
-										bind:value={$formData.dops_date}
-										placeholder="YYYY-MM-DD"
-										inputmode="numeric"
-										autocomplete="off"
-										spellcheck={false}
-										class="h-8 w-full max-w-full min-w-0 text-sm"
-									/>
-								{/snippet}
-							</Form.Control>
-							<Form.Description>Date of Permanent Sobriety.</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
-
-						<Form.Field {form} name="rung_in_date" class="min-w-0">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Had Rung In Date</Form.Label>
-									<DatePickerField
-										id={props.id}
-										name={props.name}
-										aria-invalid={props["aria-invalid"]}
-										bind:value={$formData.rung_in_date}
-										class="max-w-full min-w-0"
-									/>
-								{/snippet}
-							</Form.Control>
-							<Form.Description>Date this member officially rang in.</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
-
-						<Form.Field {form} name="dops">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Passed away (DOPS)</Form.Label>
-									<Checkbox {...props} bind:checked={$formData.dops} />
-								{/snippet}
-							</Form.Control>
-							<Form.Description>
-								Deceased members are excluded from keg duty on public stats.
-							</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
-					</div>
-
-					<div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-						<Form.Field {form} name="address">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Address</Form.Label>
-									<Input {...props} bind:value={$formData.address} />
-								{/snippet}
-							</Form.Control>
-							<Form.Description>Mailing address.</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
-
-						<Form.Field {form} name="sponsor">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>Sponsor</Form.Label>
-									<Input {...props} bind:value={$formData.sponsor} />
-								{/snippet}
-							</Form.Control>
-							<Form.Description>Member's sponsor (if applicable).</Form.Description>
-							<Form.FieldErrors />
-						</Form.Field>
-					</div>
-				</Card.Content>
-			</Card.Root>
-
-			<Card.Root>
-				<Card.Header>
-					<Card.Title class="flex items-center gap-2">
-						<ShieldCheck class="text-muted-foreground size-4" />
-						Account &amp; Status
-					</Card.Title>
-				</Card.Header>
-				<Card.Content>
-					<Field.Set>
-						<Field.Group>
-							<Field.Field class="bg-muted/40 rounded-lg border p-3">
-								<Field.Label class="text-xs">Account status</Field.Label>
-								<Field.Description class="text-foreground mt-1 text-sm font-semibold capitalize">
-									{$formData.role}
-								</Field.Description>
-							</Field.Field>
-
-							<Field.Field>
-								<Field.Label class="text-xs">Username</Field.Label>
-								<Field.Description class="text-foreground text-sm">
-									{data.member.username || "Not set"}
-								</Field.Description>
-							</Field.Field>
-
-							<Field.Field>
-								<Field.Label class="text-xs">Password</Field.Label>
-								<Button
-									type="button"
-									variant="outline"
-									onclick={openResetPasswordDialog}
-									class="mt-1 flex w-full items-center justify-center gap-2"
-								>
-									<KeyRound class="size-4" />
-									Reset Password
-								</Button>
-							</Field.Field>
-						</Field.Group>
-
-						<Field.Separator />
-
-						<Field.Group>
-							<Field.Field>
-								<Field.Label class="text-xs">Created</Field.Label>
-								<Field.Description class="text-foreground text-sm">
-									{data.member.created_at?.toLocaleString?.() ?? "Unknown"}
-								</Field.Description>
-							</Field.Field>
-							<Field.Field>
-								<Field.Label class="text-xs">Updated</Field.Label>
-								<Field.Description class="text-foreground text-sm">
-									{data.member.updated_at?.toLocaleString?.() ?? "Unknown"}
-								</Field.Description>
-							</Field.Field>
-						</Field.Group>
-					</Field.Set>
-				</Card.Content>
-			</Card.Root>
-		</div>
+				<Form.Field {form} name="address">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Mailing address (optional)</Form.Label>
+							<Input {...props} bind:value={$formData.address} />
+						{/snippet}
+					</Form.Control>
+					<Form.FieldErrors />
+				</Form.Field>
+			</Card.Content>
+		</Card.Root>
 
 		<Card.Root>
 			<Card.Header>
-				<Card.Title class="flex items-center gap-2">
-					<NotebookPen class="text-muted-foreground size-4" />
-					About the Member
-				</Card.Title>
+				<Card.Title>Membership</Card.Title>
 			</Card.Header>
-			<Card.Content class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+			<Card.Content class="grid grid-cols-1 gap-6 md:grid-cols-2">
+				<Form.Field {form} name="mbr">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Member number</Form.Label>
+							<Input type="number" step="0.1" {...props} bind:value={$formData.mbr} />
+						{/snippet}
+					</Form.Control>
+					<Form.FieldErrors />
+				</Form.Field>
+
+				<Form.Field {form} name="msd" class="min-w-0">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Member since</Form.Label>
+							<DatePickerField
+								id={props.id}
+								name={props.name}
+								aria-invalid={props["aria-invalid"]}
+								bind:value={$formData.msd}
+								class="max-w-full min-w-0"
+							/>
+						{/snippet}
+					</Form.Control>
+					<Form.FieldErrors />
+				</Form.Field>
+
+				<Form.Field {form} name="rung_in_date" class="min-w-0">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Date rung in (optional)</Form.Label>
+							<DatePickerField
+								id={props.id}
+								name={props.name}
+								aria-invalid={props["aria-invalid"]}
+								bind:value={$formData.rung_in_date}
+								class="max-w-full min-w-0"
+							/>
+						{/snippet}
+					</Form.Control>
+					<Form.FieldErrors />
+				</Form.Field>
+
+				<Form.Field {form} name="sponsor">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Sponsor (optional)</Form.Label>
+							<Input {...props} bind:value={$formData.sponsor} />
+						{/snippet}
+					</Form.Control>
+					<Form.FieldErrors />
+				</Form.Field>
+
+				<Form.Field {form} name="role">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Type of account</Form.Label>
+							<Select.Root type="single" bind:value={$formData.role} name={props.name}>
+								<Select.Trigger {...props}>
+									{$formData.role
+										? $formData.role.charAt(0).toUpperCase() + $formData.role.slice(1)
+										: "Choose one"}
+								</Select.Trigger>
+								<Select.Content>
+									<Select.Group>
+										<Select.Item value="guest" label="Guest">Guest</Select.Item>
+										<Select.Item value="member" label="Member">Member</Select.Item>
+										<Select.Item value="admin" label="Admin">Admin</Select.Item>
+									</Select.Group>
+								</Select.Content>
+							</Select.Root>
+						{/snippet}
+					</Form.Control>
+					<Form.Description>Admins can change everything on this site.</Form.Description>
+					<Form.FieldErrors />
+				</Form.Field>
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>About</Card.Title>
+			</Card.Header>
+			<Card.Content class="space-y-6">
 				<Form.Field {form} name="bio">
 					<Form.Control>
 						{#snippet children({ props })}
@@ -642,7 +526,6 @@
 							<Textarea {...props} bind:value={$formData.bio} rows={6} class="min-h-36" />
 						{/snippet}
 					</Form.Control>
-					<Form.Description>Member biography.</Form.Description>
 					<Form.FieldErrors />
 				</Form.Field>
 
@@ -653,7 +536,6 @@
 							<Textarea {...props} bind:value={$formData.hobbies} rows={6} class="min-h-36" />
 						{/snippet}
 					</Form.Control>
-					<Form.Description>Hobbies and interests.</Form.Description>
 					<Form.FieldErrors />
 				</Form.Field>
 
@@ -664,35 +546,94 @@
 							<Textarea {...props} bind:value={$formData.likes} rows={6} class="min-h-36" />
 						{/snippet}
 					</Form.Control>
-					<Form.Description>Things the member likes.</Form.Description>
 					<Form.FieldErrors />
 				</Form.Field>
 			</Card.Content>
 		</Card.Root>
 
-		{#if isAdmin}
-			<div class="flex flex-col gap-4 md:flex-row md:justify-between">
-				<div class="flex flex-col gap-3 sm:flex-row">
-					<Button type="submit" disabled={$submitting}
-						>{$submitting ? "Updating..." : "Update Member"}</Button
-					>
-					<Button type="button" variant="outline" onclick={() => history.back()}
-						>{$message ? "Close" : "Cancel"}</Button
-					>
-				</div>
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>If a member has passed away</Card.Title>
+			</Card.Header>
+			<Card.Content class="grid grid-cols-1 gap-6 md:grid-cols-2">
+				<Form.Field {form} name="dops" class="md:col-span-2">
+					<Form.Control>
+						{#snippet children({ props })}
+							<div class="flex min-h-11 items-center gap-3">
+								<Checkbox {...props} bind:checked={$formData.dops} />
+								<Form.Label class="min-h-11">This member has passed away</Form.Label>
+							</div>
+						{/snippet}
+					</Form.Control>
+					<Form.Description>They won’t be listed for keg duty.</Form.Description>
+					<Form.FieldErrors />
+				</Form.Field>
 
-				<div class="flex gap-2">
-					<Button
-						type="button"
-						variant="destructive"
-						onclick={openDeleteDialog}
-						class="flex items-center gap-2"
-					>
-						<Trash2 class="size-4" />
-						Delete Member
-					</Button>
-				</div>
+				<Form.Field {form} name="dops_date" class="min-w-0">
+					<Form.Control>
+						{#snippet children({ props })}
+							<Form.Label>Date of Permanent Sobriety (DOPS)</Form.Label>
+							<Input
+								type="text"
+								{...props}
+								bind:value={$formData.dops_date}
+								inputmode="numeric"
+								autocomplete="off"
+								spellcheck={false}
+								class="min-w-0"
+							/>
+						{/snippet}
+					</Form.Control>
+					<Form.Description>Year-month-day, for example 2020-05-06.</Form.Description>
+					<Form.FieldErrors />
+				</Form.Field>
+			</Card.Content>
+		</Card.Root>
+
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>Signing in</Card.Title>
+				<Card.Description>
+					Username: <span class="text-foreground">{data.member.username || "Not set"}</span>
+				</Card.Description>
+			</Card.Header>
+			<Card.Content>
+				<Button
+					type="button"
+					variant="outline"
+					onclick={openResetPasswordDialog}
+					class="w-full sm:w-auto"
+				>
+					<KeyRound class="size-4" />
+					Reset password
+				</Button>
+			</Card.Content>
+		</Card.Root>
+
+		{#if isAdmin}
+			<div
+				class="bg-card sticky bottom-0 z-30 -mx-4 flex gap-3 border-t p-4 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0"
+			>
+				<Button
+					type="button"
+					variant="outline"
+					size="lg"
+					class="flex-1 sm:flex-none"
+					onclick={() => history.back()}>{$message ? "Close" : "Cancel"}</Button
+				>
+				<Button type="submit" size="lg" class="flex-1" disabled={$submitting}
+					>{$submitting ? "Saving…" : "Save changes"}</Button
+				>
 			</div>
+			<Button
+				type="button"
+				variant="ghost"
+				onclick={openDeleteDialog}
+				class="text-destructive w-full gap-2 sm:w-auto"
+			>
+				<Trash2 class="size-4" />
+				Delete this member
+			</Button>
 		{/if}
 	</form>
 </div>
@@ -702,12 +643,9 @@
 		<Dialog.Header>
 			<Dialog.Title class="text-destructive flex items-center gap-2">
 				<Trash2 class="size-5" />
-				Delete profile image?
+				Remove this picture?
 			</Dialog.Title>
-			<Dialog.Description>
-				This will remove {data.member.name}'s current profile image. You can upload a new one
-				anytime.
-			</Dialog.Description>
+			<Dialog.Description>You can add a new one at any time.</Dialog.Description>
 		</Dialog.Header>
 
 		<Dialog.Footer class="mt-4 flex gap-2">
@@ -737,11 +675,10 @@
 		<Dialog.Header>
 			<Dialog.Title class="text-destructive flex items-center gap-2">
 				<Trash2 class="size-5" />
-				Delete Member
+				Delete {data.member.name}?
 			</Dialog.Title>
 			<Dialog.Description>
-				This action cannot be undone. This will permanently delete {data.member.name}'s account and
-				remove all associated data.
+				This removes their profile, account and pictures for good. You can’t undo it.
 			</Dialog.Description>
 		</Dialog.Header>
 
@@ -750,26 +687,14 @@
 			<input type="hidden" name="id" value={data.member.id} />
 
 			<div class="space-y-4">
-				<div class="rounded-md bg-red-50 p-4">
-					<div class="text-sm text-red-800">
-						<strong>Warning:</strong> This will permanently delete:
-						<ul class="mt-2 list-inside list-disc space-y-1">
-							<li>Member profile and account</li>
-							<li>All associated data</li>
-							<li>Upload history and images</li>
-						</ul>
-					</div>
-				</div>
-
 				<div class="space-y-2">
-					<label for="delete-confirm" class="text-sm font-medium">
-						To confirm deletion, type <strong>DELETE</strong> in the box below:
+					<label for="delete-confirm" class="text-base font-semibold">
+						To go ahead, type <strong>DELETE</strong> in the box below:
 					</label>
 					<Input
 						id="delete-confirm"
 						name="confirmText"
 						bind:value={deleteConfirmText}
-						placeholder="Type DELETE to confirm"
 						class="font-mono"
 					/>
 				</div>

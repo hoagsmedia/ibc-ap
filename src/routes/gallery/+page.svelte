@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { Badge } from '$lib/components/ui/badge/index.js';
-	import * as Card from '$lib/components/ui/card/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as Separator from '$lib/components/ui/separator/index.js';
-	import GalleryCarousel from './gallery-carousel.svelte';
-	import type { PageData } from './$types';
+	import { Badge } from "$lib/components/ui/badge/index.js";
+	import * as Card from "$lib/components/ui/card/index.js";
+	import * as Dialog from "$lib/components/ui/dialog/index.js";
+	import * as Separator from "$lib/components/ui/separator/index.js";
+	import GalleryCarousel from "./gallery-carousel.svelte";
+	import type { PageData } from "./$types";
 
 	let { data }: { data: PageData } = $props();
 	let open = $state(false);
@@ -37,19 +37,21 @@
 		</p>
 	</div>
 
-	<div class="mx-auto flex max-w-xl flex-col gap-6 lg:max-w-5xl lg:grid lg:grid-cols-2 xl:grid-cols-3">
+	<div
+		class="mx-auto flex max-w-xl flex-col gap-6 lg:grid lg:max-w-5xl lg:grid-cols-2 xl:grid-cols-3"
+	>
 		{#each data.items as item, i (item.src)}
-			<Card.Root class="overflow-hidden border-border/70 bg-card/95 shadow-sm">
+			<Card.Root class="border-border/70 bg-card/95 overflow-hidden shadow-sm">
 				<button
 					type="button"
-					class="block w-full bg-muted focus:outline-none"
+					class="bg-muted block w-full focus:outline-none"
 					onclick={() => openDialog(i)}
 					aria-label={`Open ${item.title}`}
 				>
 					<img
 						src={item.src}
 						alt={item.title}
-						class="w-full bg-muted object-cover"
+						class="bg-muted aspect-[4/3] w-full object-cover"
 						loading="lazy"
 					/>
 				</button>
@@ -67,7 +69,7 @@
 
 					{#if item.dateLabel}
 						<Separator.Root />
-						<p class="text-muted-foreground text-xs uppercase tracking-[0.2em]">
+						<p class="text-muted-foreground text-xs tracking-[0.2em] uppercase">
 							Captured {item.dateLabel}
 						</p>
 					{/if}
@@ -79,9 +81,9 @@
 	<Dialog.Root bind:open>
 		<Dialog.Content class="flex max-h-[90vh] max-w-4xl flex-col items-center overflow-hidden">
 			<Dialog.Header class="w-full">
-				<Dialog.Title>{data.items[activeIndex]?.title ?? 'IBC Travel Gallery'}</Dialog.Title>
+				<Dialog.Title>{data.items[activeIndex]?.title ?? "IBC Travel Gallery"}</Dialog.Title>
 				<Dialog.Description>
-					{data.items[activeIndex]?.details ?? 'Island Beer Club travel gallery'}
+					{data.items[activeIndex]?.details ?? "Island Beer Club travel gallery"}
 				</Dialog.Description>
 			</Dialog.Header>
 

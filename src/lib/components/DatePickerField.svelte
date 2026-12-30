@@ -11,7 +11,7 @@
 		id,
 		name,
 		value = $bindable(""),
-		placeholder = "Select date",
+		placeholder = "Choose a date",
 		disabled = false,
 		minValue,
 		maxValue,
@@ -101,13 +101,13 @@
 				{disabled}
 				aria-invalid={ariaInvalid}
 				class={cn(
-					"h-8 w-full max-w-full min-w-0 justify-between gap-2 px-3 text-sm font-normal",
+					"w-full max-w-full min-w-0 justify-between gap-2 px-3.5 text-base font-normal",
 					!value && "text-muted-foreground",
 					className
 				)}
 			>
 				<span class="truncate text-left">{formatDateOnlyLabel(value)}</span>
-				<ChevronDownIcon class="size-4 shrink-0 opacity-60" />
+				<ChevronDownIcon class="size-5 shrink-0 opacity-70" />
 			</Button>
 		{/snippet}
 	</Popover.Trigger>

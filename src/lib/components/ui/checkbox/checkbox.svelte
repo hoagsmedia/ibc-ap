@@ -17,7 +17,7 @@
 	bind:ref
 	data-slot="checkbox"
 	class={cn(
-		"peer flex size-4 shrink-0 items-center justify-center rounded-[4px] border shadow-xs transition-shadow outline-none",
+		"peer flex size-7 std:size-5 shrink-0 items-center justify-center rounded-[6px] border shadow-xs transition-shadow outline-none",
 		"border-input bg-background",
 		/* Unchecked: stronger edge + fill on dark surfaces (e.g. admin cards) */
 		"dark:border-muted-foreground/60 dark:bg-muted/50 dark:shadow-sm",
@@ -35,9 +35,9 @@
 	{#snippet children({ checked, indeterminate })}
 		<div data-slot="checkbox-indicator" class="text-current transition-none">
 			{#if checked}
-				<CheckIcon class="size-3.5" />
+				<CheckIcon class="size-5 std:size-4" />
 			{:else if indeterminate}
-				<MinusIcon class="size-3.5" />
+				<MinusIcon class="size-5 std:size-4" />
 			{/if}
 		</div>
 	{/snippet}
