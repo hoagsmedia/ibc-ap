@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const upstash = vi.hoisted(() => ({
 	get: vi.fn<(key: string) => Promise<unknown>>(),
 	set: vi.fn<(key: string, value: unknown, opts: unknown) => Promise<unknown>>(),
-	del: vi.fn<(key: string) => Promise<unknown>>()
+	del: vi.fn<(key: string) => Promise<unknown>>(),
+	exec: vi.fn<(commands: unknown[][]) => Promise<unknown>>()
 }));
 
 vi.mock("@upstash/redis", () => ({
@@ -17,6 +18,15 @@ vi.mock("@upstash/redis", () => ({
 		}
 		del(key: string) {
 			return upstash.del(key);
+		}
+		multi() {
+			const commands: unknown[][] = [];
+			const chain = {
+				set: (...args: unknown[]) => (commands.push(["set", ...args]), chain),
+				incr: (...args: unknown[]) => (commands.push(["incr", ...args]), chain),
+				exec: () => upstash.exec(commands)
+			};
+			return chain;
 		}
 	}
 }));
@@ -43,6 +53,7 @@ beforeEach(() => {
 	upstash.get.mockReset().mockResolvedValue(null);
 	upstash.set.mockReset().mockResolvedValue("OK");
 	upstash.del.mockReset().mockResolvedValue(1);
+	upstash.exec.mockReset().mockResolvedValue(["OK", 1]);
 	vi.spyOn(console, "error").mockImplementation(() => {});
 	unhandled.length = 0;
 	process.on("unhandledRejection", onUnhandled);
@@ -312,5 +323,27 @@ describe("cache failure cooldown", () => {
 
 		await deleteCachedJson("session-validation", { sessionId: "s" });
 		expect(upstash.del).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("rate limit counter", () => {
+	it("sets the counter and its expiry in one transaction", async () => {
+		upstash.exec.mockResolvedValue([null, 4]);
+		const { incrementWithExpiry } = await loadRedis();
+		expect(await incrementWithExpiry("k", 900)).toBe(4);
+		expect(upstash.exec).toHaveBeenCalledWith([
+			["set", "k", 0, { ex: 900, nx: true }],
+			["incr", "k"]
+		]);
+	});
+
+	it("never holds up sign-in when the cache hangs, and then backs off", async () => {
+		upstash.exec.mockImplementation(never);
+		const { incrementWithExpiry, CACHE_OPERATION_TIMEOUT_MS } = await loadRedis();
+		const first = incrementWithExpiry("k", 900);
+		await vi.advanceTimersByTimeAsync(CACHE_OPERATION_TIMEOUT_MS);
+		expect(await first).toBeNull();
+		expect(await incrementWithExpiry("k", 900)).toBeNull();
+		expect(upstash.exec).toHaveBeenCalledOnce();
 	});
 });

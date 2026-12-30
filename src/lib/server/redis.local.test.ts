@@ -85,4 +85,15 @@ describe.skipIf(!redisAvailable)("local redis cache path", () => {
 		expect(loadCount).toBe(1);
 		expect(await client.exists(key)).toBe(1);
 	});
+
+	it("counts within a window that always expires", async () => {
+		process.env.REDIS_URL = redisUrl;
+		vi.resetModules();
+		const { incrementWithExpiry } = await import("$lib/server/redis");
+		const key = `ibc-test-${randomUUID()}`;
+		expect(await incrementWithExpiry(key, 60)).toBe(1);
+		expect(await incrementWithExpiry(key, 60)).toBe(2);
+		expect(await client.ttl(key)).toBeGreaterThan(0);
+		await client.del(key);
+	});
 });

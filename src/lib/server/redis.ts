@@ -287,6 +287,47 @@ export async function deleteCachedJson(
 	}
 }
 
+/**
+ * Counts one more hit on `key` within a fixed window, for the rate limiter. The counter and its
+ * expiry are set in one transaction, so a failure can't leave a counter that never resets. Resolves
+ * `null` when there is no cache, or it errors, times out or is cooling down: callers then allow the
+ * request, so a cache problem never blocks sign-in.
+ */
+export async function incrementWithExpiry(
+	key: string,
+	windowSeconds: number
+): Promise<number | null> {
+	if (getBackend() === "disabled" || cacheInCooldown()) return null;
+	try {
+		return await withCacheTimeout(incrementInWindow(key, windowSeconds), "increment");
+	} catch (error) {
+		console.error("[IBC-LOG] [redis] increment failed", error);
+		markCacheFailure();
+		return null;
+	}
+}
+
+async function incrementInWindow(key: string, windowSeconds: number): Promise<number | null> {
+	if (getBackend() === "upstash-rest") {
+		const client = getUpstashClient();
+		if (!client) return null;
+		const [, count] = await client
+			.multi()
+			.set(key, 0, { ex: windowSeconds, nx: true })
+			.incr(key)
+			.exec<[unknown, number]>();
+		return count;
+	}
+	const client = await getLocalRedisClient();
+	if (!client) return null;
+	const [, count] = await client
+		.multi()
+		.set(key, "0", { EX: windowSeconds, NX: true })
+		.incr(key)
+		.exec();
+	return Number(count);
+}
+
 /** Resolves `null` (a cache miss) when the cache errors or times out, so callers fall back to the database. */
 export async function getCachedJson<T>(
 	namespace: SearchCacheNamespace,
