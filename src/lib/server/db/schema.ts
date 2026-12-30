@@ -1,6 +1,7 @@
 import {
 	pgTable,
 	integer,
+	jsonb,
 	text,
 	timestamp,
 	date,
@@ -219,3 +220,20 @@ export const beerCheers = pgTable(
 );
 
 export type BeerCheckin = typeof beerCheckins.$inferSelect;
+
+/** Questions on the IBC Official Test (/test). Admins manage them at /admin/test-questions. */
+export const ibcTestQuestions = pgTable("ibc_test_questions", {
+	id: text("id").primaryKey(),
+	sort_order: integer("sort_order").notNull(),
+	question: text("question").notNull(),
+	options: jsonb("options").$type<string[]>().notNull(),
+	/** Index into `options`. Never send it to someone who has not submitted the test. */
+	correct_option: smallint("correct_option").notNull(),
+	explanation: text("explanation"),
+	/** Inactive questions stay in the admin list but are left off the test. */
+	active: boolean("active").notNull().default(true),
+	created_at: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+	updated_at: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow()
+});
+
+export type IbcTestQuestion = typeof ibcTestQuestions.$inferSelect;

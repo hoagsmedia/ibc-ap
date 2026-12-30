@@ -19,7 +19,7 @@
 	let { data, form } = $props();
 
 	let loading = $state(false);
-	let selectedAnswers = $state<Record<number, number>>({});
+	let selectedAnswers = $state<Record<string, number>>({});
 
 	let showResults = $derived(form?.success === true);
 	let testPassed = $derived(form?.passed === true);
@@ -81,7 +81,7 @@
 				class="space-y-4 sm:space-y-5"
 			>
 				{#if data.questions}
-					{#each data.questions as question (question.id)}
+					{#each data.questions as question, questionIndex (question.id)}
 						<Card class="border-border overflow-hidden shadow-sm">
 							<CardHeader class="space-y-3 px-4 py-4 sm:px-5">
 								<div>
@@ -89,7 +89,7 @@
 										variant="secondary"
 										class="rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase"
 									>
-										Question {question.id}
+										Question {questionIndex + 1}
 									</Badge>
 								</div>
 								<CardTitle class="text-base leading-snug font-semibold sm:text-lg">
@@ -177,34 +177,33 @@
 				<div class="space-y-4">
 					<h3 class="text-foreground text-lg font-semibold">Review Your Answers:</h3>
 
-					{#if form?.results && data.questions}
-						{#each form.results as result (result.questionId)}
-							{@const question = data.questions.find((q) => q.id === result.questionId)}
+					{#if form?.results}
+						{#each form.results as result, resultIndex (result.questionId)}
 							<Card class="border-border">
 								<CardContent class="p-4">
 									<div class="flex items-start justify-between">
 										<div class="flex-1">
 											<p class="text-foreground mb-2 font-medium">
-												Question {result.questionId}: {question?.question}
+												Question {resultIndex + 1}: {result.question}
 											</p>
 											<div class="space-y-1 text-sm">
 												<p class="text-muted-foreground">
 													Your answer: <span
 														class="font-medium {result.correct
 															? 'text-green-600'
-															: 'text-destructive'}">{question?.options[result.userAnswer]}</span
+															: 'text-destructive'}">{result.userAnswer}</span
 													>
 												</p>
 												{#if !result.correct}
 													<p class="text-muted-foreground">
 														Correct answer: <span class="font-medium text-green-600"
-															>{question?.options[result.correctAnswer]}</span
+															>{result.correctAnswer}</span
 														>
 													</p>
 												{/if}
-												{#if question?.explanation}
+												{#if result.explanation}
 													<p class="text-muted-foreground mt-2 italic">
-														{question.explanation}
+														{result.explanation}
 													</p>
 												{/if}
 											</div>

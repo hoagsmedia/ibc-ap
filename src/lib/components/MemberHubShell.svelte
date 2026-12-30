@@ -33,6 +33,7 @@
 	import BarChart3 from "@lucide/svelte/icons/bar-chart-3";
 	import ClipboardList from "@lucide/svelte/icons/clipboard-list";
 	import Mail from "@lucide/svelte/icons/mail";
+	import ListChecks from "@lucide/svelte/icons/list-checks";
 
 	let { children }: { children: Snippet } = $props();
 
@@ -59,6 +60,7 @@
 		if (pathname.startsWith("/admin/stats/beer-consumed")) return "Manage Beer Consumed";
 		if (pathname.startsWith("/admin/stats/keg-credits")) return "Manage Keg Credits";
 		if (pathname.startsWith("/admin/events")) return "Events";
+		if (pathname.startsWith("/admin/test-questions")) return "Test questions";
 		if (pathname.startsWith("/admin")) return "Club admin";
 		if (pathname.startsWith("/test")) return "IBC test";
 		return "Member hub";
@@ -303,6 +305,19 @@
 										<a href="/admin/stats/keg-credits" {...props}>
 											<Package />
 											<span>Manage Keg Credits</span>
+										</a>
+									{/snippet}
+								</Sidebar.MenuButton>
+							</Sidebar.MenuItem>
+							<Sidebar.MenuItem>
+								<Sidebar.MenuButton
+									isActive={navActive("/admin/test-questions")}
+									tooltipContent="Test questions"
+								>
+									{#snippet child({ props })}
+										<a href="/admin/test-questions" {...props}>
+											<ListChecks />
+											<span>Test questions</span>
 										</a>
 									{/snippet}
 								</Sidebar.MenuButton>
