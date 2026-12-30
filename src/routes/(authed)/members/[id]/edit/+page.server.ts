@@ -120,12 +120,10 @@ export const actions: Actions = {
 			const resolvedRole: "guest" | "member" | "admin" =
 				mbrNum > 0 && newRole !== "admin" ? "member" : newRole;
 
+			// Admins skip the test, so a new one is marked as passed today; an existing date is kept.
 			const testPassedValue =
-				resolvedRole === "admin"
-					? new Date()
-					: test_passed && test_passed.trim() !== ""
-						? new Date(test_passed)
-						: (member.test_passed ?? null);
+				(test_passed.trim() ? new Date(test_passed) : member.test_passed) ??
+				(resolvedRole === "admin" ? new Date() : null);
 			let setUsername: string | undefined;
 			if (mbrNum > 0) {
 				const mbrConflict = await getMbrConflictMessage(db, mbrNum, id);
@@ -146,7 +144,7 @@ export const actions: Actions = {
 				hobbies: hobbies || null,
 				role: resolvedRole,
 				likes: likes || null,
-				mbr: mbrNum,
+				mbr: mbrNum > 0 ? mbrNum : null,
 				msd: msdFromDateInput(msd),
 				dops: dops,
 				dops_date: dops_date ? new Date(dops_date).toISOString().split("T")[0] : null,

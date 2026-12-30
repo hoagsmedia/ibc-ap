@@ -46,7 +46,8 @@ import {
 	prospectMeetingCount,
 	requiresIbcTest
 } from "$lib/ibc-test";
-import { and, asc, count, desc, eq, gte, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNotNull } from "drizzle-orm";
+import { pendingMemberWhere } from "$lib/server/pending-members";
 import {
 	clearProspectMeetingDateSchema,
 	createInvitationSchema,
@@ -182,7 +183,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		| undefined;
 	let pendingMembersCount: number | undefined;
 	if (locals.user.role === "admin") {
-		const wherePending = and(isNotNull(users.test_passed), isNull(users.mbr));
+		const wherePending = pendingMemberWhere();
 
 		const [countRow] = await db.select({ n: count() }).from(users).where(wherePending);
 		pendingMembersCount = Number(countRow?.n ?? 0);

@@ -305,6 +305,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>Edit {data.member.name} | IBC Admin</title>
+</svelte:head>
+
 <div class="flex w-full min-w-0 flex-col gap-6">
 	<div class="flex flex-wrap items-start justify-between gap-4">
 		<div class="min-w-0">
@@ -497,7 +501,6 @@
 										bind:value={$formData.dops_date}
 										placeholder="YYYY-MM-DD"
 										inputmode="numeric"
-										pattern="\\d{4}-\\d{2}-\\d{2}"
 										autocomplete="off"
 										spellcheck={false}
 										class="h-8 w-full max-w-full min-w-0 text-sm"
@@ -607,12 +610,6 @@
 
 						<Field.Group>
 							<Field.Field>
-								<Field.Label class="text-xs">Last login</Field.Label>
-								<Field.Description class="text-foreground text-sm">
-									{data.member.updated_at?.toLocaleString?.() ?? "Unknown"}
-								</Field.Description>
-							</Field.Field>
-							<Field.Field>
 								<Field.Label class="text-xs">Created</Field.Label>
 								<Field.Description class="text-foreground text-sm">
 									{data.member.created_at?.toLocaleString?.() ?? "Unknown"}
@@ -642,16 +639,10 @@
 					<Form.Control>
 						{#snippet children({ props })}
 							<Form.Label>Bio</Form.Label>
-							<Textarea
-								{...props}
-								bind:value={$formData.bio}
-								rows={6}
-								maxlength={300}
-								class="min-h-36"
-							/>
+							<Textarea {...props} bind:value={$formData.bio} rows={6} class="min-h-36" />
 						{/snippet}
 					</Form.Control>
-					<Form.Description>Member biography — up to 300 characters.</Form.Description>
+					<Form.Description>Member biography.</Form.Description>
 					<Form.FieldErrors />
 				</Form.Field>
 
@@ -659,16 +650,10 @@
 					<Form.Control>
 						{#snippet children({ props })}
 							<Form.Label>Hobbies</Form.Label>
-							<Textarea
-								{...props}
-								bind:value={$formData.hobbies}
-								rows={6}
-								maxlength={300}
-								class="min-h-36"
-							/>
+							<Textarea {...props} bind:value={$formData.hobbies} rows={6} class="min-h-36" />
 						{/snippet}
 					</Form.Control>
-					<Form.Description>Hobbies and interests — up to 300 characters.</Form.Description>
+					<Form.Description>Hobbies and interests.</Form.Description>
 					<Form.FieldErrors />
 				</Form.Field>
 
@@ -676,16 +661,10 @@
 					<Form.Control>
 						{#snippet children({ props })}
 							<Form.Label>Likes</Form.Label>
-							<Textarea
-								{...props}
-								bind:value={$formData.likes}
-								rows={6}
-								maxlength={300}
-								class="min-h-36"
-							/>
+							<Textarea {...props} bind:value={$formData.likes} rows={6} class="min-h-36" />
 						{/snippet}
 					</Form.Control>
-					<Form.Description>Things the member likes — up to 300 characters.</Form.Description>
+					<Form.Description>Things the member likes.</Form.Description>
 					<Form.FieldErrors />
 				</Form.Field>
 			</Card.Content>

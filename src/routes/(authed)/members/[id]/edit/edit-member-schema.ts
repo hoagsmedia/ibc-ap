@@ -7,13 +7,17 @@ export const memberSchema = z.object({
 	phone: z.string().optional(),
 	address: z.string().optional(),
 	dops: z.boolean(),
-	dops_date: z.string().optional(), // Date of Permanent Sobriety
+	/** Date of Permanent Sobriety */
+	dops_date: z
+		.string()
+		.refine((v) => !v || !Number.isNaN(Date.parse(v)), "Enter a date like 2020-05-31")
+		.optional(),
 	rung_in_date: z.string(),
 	bio: z.string().optional(),
-	hobbies: z.string().max(300).optional(),
+	hobbies: z.string().optional(),
 	img: z.string().optional(),
 	role: z.string(),
-	likes: z.string().max(300).optional(),
+	likes: z.string().optional(),
 	mbr: z.number(),
 	msd: z.string(),
 	sponsor: z.string(),

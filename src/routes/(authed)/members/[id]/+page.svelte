@@ -16,7 +16,9 @@
 		return new Intl.DateTimeFormat("en-US", {
 			year: "numeric",
 			month: "long",
-			day: "numeric"
+			day: "numeric",
+			// These are calendar days saved as midnight UTC; local time would show the day before.
+			timeZone: "UTC"
 		}).format(parsedDate);
 	}
 
@@ -194,7 +196,9 @@
 					</Card.Header>
 					<Card.Content>
 						<div class="flex flex-col gap-2 md:flex-row">
-							<Button variant="outline" href={`/members/${data.member.id}/edit?back=${data.backLink.key}`}
+							<Button
+								variant="outline"
+								href={`/members/${data.member.id}/edit?back=${data.backLink.key}`}
 								>Edit Member</Button
 							>
 							<!-- <Button disabled variant="outline">Send Message</Button> -->

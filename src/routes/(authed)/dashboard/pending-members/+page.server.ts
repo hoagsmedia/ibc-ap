@@ -6,7 +6,8 @@ import { db } from "$lib/server/db";
 import { users } from "$lib/server/db/schema";
 import { getMbrConflictMessage } from "$lib/server/mbr-uniqueness";
 import { getUsernameForMemberWithMbr } from "$lib/server/username";
-import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
+import { pendingMemberWhere } from "$lib/server/pending-members";
 import { assignMemberSchema } from "./assign-member-schema";
 import { sendProspectPromotedToMemberEmail } from "$lib/server/send-prospect-promoted-email";
 
@@ -28,7 +29,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			test_passed: users.test_passed
 		})
 		.from(users)
-		.where(and(isNotNull(users.test_passed), isNull(users.mbr)))
+		.where(pendingMemberWhere())
 		.orderBy(asc(users.test_passed));
 
 	const pendingMembers = rows
@@ -76,7 +77,7 @@ export const actions: Actions = {
 			.update(users)
 			.set({
 				mbr,
-				role: "member",
+				role: member.role === "admin" ? "admin" : "member",
 				rung_in_date: rungInDate,
 				username,
 				updated_at: new Date()

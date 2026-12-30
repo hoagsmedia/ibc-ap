@@ -20,8 +20,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const perPage = Number(url.searchParams.get("perPage") || "10");
 	const searchTerm = url.searchParams.get("search") || "";
 
-	if (isNaN(page) || page < 1) throw error(400, "Invalid page number");
-	if (isNaN(perPage) || perPage < 1 || perPage > 100) throw error(400, "Invalid items per page");
+	if (!Number.isInteger(page) || page < 1) throw error(400, "Invalid page number");
+	if (!Number.isInteger(perPage) || perPage < 1 || perPage > 100)
+		throw error(400, "Invalid items per page");
 
 	const offset = (page - 1) * perPage;
 	const namespace = locals.user.role === "admin" ? "admin-member-search" : "member-search";
@@ -73,7 +74,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				})
 				.from(users)
 				.where(conditions)
-				.orderBy(asc(users.mbr))
+				// The id keeps people without a number from repeating or going missing between pages.
+				.orderBy(asc(users.mbr), asc(users.id))
 				.limit(perPage)
 				.offset(offset);
 
