@@ -1,27 +1,17 @@
 import { error, fail, redirect } from "@sveltejs/kit";
 import { superValidate } from "sveltekit-superforms";
 import { zod } from "sveltekit-superforms/adapters";
-import { z } from "zod";
+import { eventSchema } from "../../event-schema";
 import { UTApi } from "uploadthing/server";
 import { db } from "$lib/server/db/index.js";
 import { events } from "$lib/server/db/schema.js";
+import { parseEventDateInput, toEventDateInput } from "$lib/event-dates";
 import { isPublicEvent, rebuildPublicPages } from "$lib/server/public-site";
 import { fileKeyFromUploadThingUrl } from "$lib/server/uploadthing-files";
 import { eq } from "drizzle-orm";
 import type { PageServerLoad, Actions } from "./$types.js";
 
 const utapi = new UTApi();
-
-const editEventSchema = z.object({
-	title: z.string().min(1, "Title is required").max(255, "Title is too long"),
-	description: z.string().optional(),
-	content: z.string().optional(),
-	event_date: z.string().min(1, "Event date is required"),
-	location: z.string().optional(),
-	is_published: z.boolean().default(false),
-	members_only: z.boolean().default(false),
-	img: z.string().optional()
-});
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	if (!locals.user || locals.user.role !== "admin") {
@@ -36,13 +26,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	const eventData = event[0];
 
-	/** Local wall time for event form (not UTC `toISOString`, which shifts the clock). */
-	function toDatetimeLocalField(d: Date): string {
-		const pad = (n: number) => String(n).padStart(2, "0");
-		return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-	}
-
-	const formattedEventDate = eventData.event_date ? toDatetimeLocalField(eventData.event_date) : "";
+	const formattedEventDate = eventData.event_date ? toEventDateInput(eventData.event_date) : "";
 	return {
 		event: eventData,
 		form: await superValidate(
@@ -56,7 +40,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 				members_only: Boolean(eventData.members_only),
 				img: eventData.img || ""
 			},
-			zod(editEventSchema)
+			zod(eventSchema)
 		)
 	};
 };
@@ -67,7 +51,7 @@ export const actions: Actions = {
 			return fail(403, { message: "Forbidden" });
 		}
 
-		const form = await superValidate(request, zod(editEventSchema));
+		const form = await superValidate(request, zod(eventSchema));
 
 		if (!form.valid) {
 			return fail(400, { form });
@@ -78,7 +62,7 @@ export const actions: Actions = {
 			const existing = await db.select().from(events).where(eq(events.id, params.id)).limit(1);
 			const previousImageUrl = existing[0]?.img ?? null;
 			const nextImageUrl = form.data.img || null;
-			const eventDate = form.data.event_date ? new Date(form.data.event_date) : null;
+			const eventDate = parseEventDateInput(form.data.event_date);
 
 			const [updated] = await db
 				.update(events)
@@ -100,7 +84,10 @@ export const actions: Actions = {
 			if (previousImageUrl && previousImageUrl !== nextImageUrl) {
 				const key = fileKeyFromUploadThingUrl(previousImageUrl);
 				if (key) {
-					await utapi.deleteFiles(key);
+					// The event is already saved: a leftover file must not look like a failed save.
+					await utapi
+						.deleteFiles(key)
+						.catch((err: unknown) => console.error("Old event image was not deleted:", err));
 				}
 			}
 		} catch (error) {

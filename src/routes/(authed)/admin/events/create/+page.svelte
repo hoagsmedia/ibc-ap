@@ -2,7 +2,7 @@
 	import { tick } from "svelte";
 	import { superForm } from "sveltekit-superforms";
 	import { zodClient } from "sveltekit-superforms/adapters";
-	import { z } from "zod";
+	import { eventSchema } from "../event-schema";
 	import HubBackLink from "$lib/components/HubBackLink.svelte";
 	import { Button } from "$lib/components/ui/button/index.js";
 	import {
@@ -23,19 +23,8 @@
 
 	const { data }: { data: PageData } = $props();
 
-	const createEventSchema = z.object({
-		title: z.string().min(1, "Title is required").max(255, "Title is too long"),
-		description: z.string().optional(),
-		content: z.string().optional(),
-		event_date: z.string().min(1, "Event date is required"),
-		location: z.string().optional(),
-		is_published: z.boolean().default(false),
-		members_only: z.boolean().default(false),
-		img: z.string().optional()
-	});
-
 	const { form, errors, enhance, submitting } = superForm(data.form, {
-		validators: zodClient(createEventSchema)
+		validators: zodClient(eventSchema)
 	});
 
 	// Image upload state
@@ -156,9 +145,7 @@
 	<Card class="ibc-hub-surface bg-card/50 dark:bg-card/35 mx-auto w-full max-w-2xl">
 		<CardHeader>
 			<CardTitle>Event Details</CardTitle>
-			<CardDescription
-				>Fill out the information for your new event. All fields are required.</CardDescription
-			>
+			<CardDescription>Fill out the information for your new event.</CardDescription>
 		</CardHeader>
 		<CardContent>
 			<form bind:this={formEl} method="POST" use:enhance class="space-y-6">
@@ -179,7 +166,7 @@
 				</div>
 
 				<div class="space-y-2">
-					<Label for="description">Description <span class="text-destructive">*</span></Label>
+					<Label for="description">Description</Label>
 					<Input
 						id="description"
 						name="description"
@@ -207,7 +194,7 @@
 				</div>
 
 				<div class="space-y-2">
-					<Label for="location">Location <span class="text-destructive">*</span></Label>
+					<Label for="location">Location</Label>
 					<Input
 						id="location"
 						name="location"
@@ -220,7 +207,7 @@
 				</div>
 
 				<div class="space-y-2">
-					<Label for="content">Content <span class="text-destructive">*</span></Label>
+					<Label for="content">Content</Label>
 					<Textarea
 						id="content"
 						name="content"

@@ -179,6 +179,8 @@ export const ourFileRouter = {
 		.middleware(async ({ req, files }) => {
 			const user = getUserFromRequest(req);
 			if (!user) throw new Error("Unauthorized");
+			// Only the admin event forms use this.
+			if (user.role !== "admin") throw new Error("Admin access required");
 
 			const referer = getReferer(req) ?? "";
 			const eventIdMatch = referer.match(/\/events\/([a-zA-Z0-9_-]+)/);

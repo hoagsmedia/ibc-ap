@@ -41,3 +41,13 @@ export const hasEventStarted = (date: Date, now = new Date()) => date <= clubNow
 /** The event's calendar day as a local date, for formatters that use the visitor's time zone. */
 export const eventCalendarDay = (date: Date) =>
 	new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+
+/** Reads the form's `YYYY-MM-DDTHH:mm` as club clock time, whatever time zone the server is in. */
+export function parseEventDateInput(value: string): Date | null {
+	const date = new Date(`${value.slice(0, 16)}Z`);
+	return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function toEventDateInput(date: Date): string {
+	return date.toISOString().slice(0, 16);
+}

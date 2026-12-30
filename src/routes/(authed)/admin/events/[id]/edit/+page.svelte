@@ -2,7 +2,7 @@
 	import { tick } from "svelte";
 	import { superForm } from "sveltekit-superforms";
 	import { zodClient } from "sveltekit-superforms/adapters";
-	import { z } from "zod";
+	import { eventSchema } from "../../event-schema";
 	import HubBackLink from "$lib/components/HubBackLink.svelte";
 	import { Button } from "$lib/components/ui/button/index.js";
 	import {
@@ -24,19 +24,8 @@
 
 	const { data }: { data: PageData } = $props();
 
-	const editEventSchema = z.object({
-		title: z.string().min(1, "Title is required").max(255, "Title is too long"),
-		description: z.string().optional(),
-		content: z.string().optional(),
-		event_date: z.string().min(1, "Event date is required"),
-		location: z.string().optional(),
-		is_published: z.boolean().default(false),
-		members_only: z.boolean().default(false),
-		img: z.string().optional()
-	});
-
 	const { form, errors, enhance, submitting } = superForm(data.form, {
-		validators: zodClient(editEventSchema)
+		validators: zodClient(eventSchema)
 	});
 
 	// Image upload state
