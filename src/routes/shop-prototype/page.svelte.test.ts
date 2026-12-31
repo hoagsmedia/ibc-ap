@@ -4,6 +4,7 @@ import Page from "./+page.svelte";
 
 const data = {
 	user: null,
+	shopPrototypeEnabled: true,
 	products: [
 		{
 			id: "tee",

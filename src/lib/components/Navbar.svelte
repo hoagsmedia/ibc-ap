@@ -12,9 +12,10 @@
 	import { Button } from "$lib/components/ui/button/index.js";
 	import { Separator } from "$lib/components/ui/separator/index.js";
 	import { toggleMode } from "mode-watcher";
-	import { Menu } from "@lucide/svelte";
+	import Menu from "@lucide/svelte/icons/menu";
 	import ChevronDown from "@lucide/svelte/icons/chevron-down";
 	import Home from "@lucide/svelte/icons/home";
+	import ShoppingBag from "@lucide/svelte/icons/shopping-bag";
 	import History from "@lucide/svelte/icons/history";
 	import Users from "@lucide/svelte/icons/users";
 	import Calendar from "@lucide/svelte/icons/calendar";
@@ -47,9 +48,18 @@
 	);
 
 	/** Public nav only: signed-in members use hub/dashboard for stats, not the marketing nav. */
-	const mainNavLinks = $derived(
-		isAuthenticated ? navLinks.filter((link) => link.href !== "/stats") : navLinks
-	);
+	const mainNavLinks = $derived([
+		...(isAuthenticated ? navLinks.filter((link) => link.href !== "/stats") : navLinks),
+		...(pageData.data.shopPrototypeEnabled
+			? [
+					{
+						href: "/shop-prototype",
+						label: "Shop (Demo)",
+						description: "Local merchandise prototype."
+					}
+				]
+			: [])
+	]);
 
 	/** Mobile sheet: secondary links (matches desktop “More”) — collapsed by default so the control is obvious. */
 	let mobileMoreOpen = $state(false);
@@ -78,6 +88,7 @@
 	/** Lucide components for mobile sheet links (primary + “More...”). */
 	const mobileSheetIcons: Record<string, typeof Home> = {
 		"/": Home,
+		"/shop-prototype": ShoppingBag,
 		"/history": History,
 		"/members": Users,
 		"/events": Calendar,

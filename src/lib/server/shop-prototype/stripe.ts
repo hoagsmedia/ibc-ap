@@ -12,6 +12,12 @@ export function makeCheckoutParams(lines: CheckoutLine[], origin: string) {
 	for (const [i, line] of lines.entries()) {
 		const target = `line_items[${i}]`;
 		params.set(target + "[quantity]", String(line.quantity));
+		if (line.stripePriceId) {
+			if (!/^price_[A-Za-z0-9_]+$/.test(line.stripePriceId))
+				throw new Error("Invalid Stripe price reference.");
+			params.set(target + "[price]", line.stripePriceId);
+			continue;
+		}
 		params.set(target + "[price_data][currency]", "usd");
 		params.set(target + "[price_data][unit_amount]", String(line.product.priceCents));
 		params.set(
@@ -35,11 +41,14 @@ export async function createTestCheckout(
 ) {
 	if (!isTestSecret(secret)) throw new Error("A Stripe test-mode key is required.");
 	if (!/^[0-9a-f-]{36}$/i.test(idempotencyKey)) throw new Error("Invalid checkout attempt.");
+	if (!lines.length || lines.some((line) => !line.stripePriceId))
+		throw new Error("A persistent Stripe Price is required for sandbox Checkout.");
 	const response = await send("https://api.stripe.com/v1/checkout/sessions", {
 		method: "POST",
 		headers: {
 			Authorization: `Bearer ${secret}`,
 			"Content-Type": "application/x-www-form-urlencoded",
+			"Stripe-Version": "2026-12-16.endive",
 			"Idempotency-Key": idempotencyKey
 		},
 		body: makeCheckoutParams(lines, origin),

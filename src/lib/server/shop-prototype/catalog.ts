@@ -41,6 +41,7 @@ export type CheckoutLine = {
 	product: Product;
 	variant: Product["variants"][number];
 	quantity: number;
+	stripePriceId?: string;
 };
 
 const seed: Product[] = [
@@ -94,6 +95,28 @@ const cartSchema = z
 
 export class ShopError extends Error {}
 
+export function validateCartAgainstProducts(
+	products: readonly Product[],
+	input: unknown
+): CheckoutLine[] {
+	const cart = cartSchema.parse(input);
+	const counts = new Map<string, CartLine>();
+	for (const item of cart) {
+		const key = JSON.stringify([item.productId, item.variantId]);
+		const count = (counts.get(key)?.quantity ?? 0) + item.quantity;
+		if (count > 10) throw new ShopError("Maximum 10 of each item.");
+		counts.set(key, { ...item, quantity: count });
+	}
+	// Never use Redis or browser-submitted prices/availability to authorize checkout.
+	return [...counts.values()].map(({ productId, variantId, quantity }) => {
+		const product = products.find((p) => p.id === productId);
+		const variant = product?.variants.find((v) => v.id === variantId);
+		if (!product || !variant || variant.stock < quantity)
+			throw new ShopError("An item is no longer available in that quantity.");
+		return { product: structuredClone(product), variant: structuredClone(variant), quantity };
+	});
+}
+
 export function createPrototypeCatalog() {
 	// Process-local demo storage (never connected to Neon). Cache keys are isolated per boot
 	// and revision; a delayed write to an old revision cannot repopulate the active catalog.
@@ -133,24 +156,7 @@ export function createPrototypeCatalog() {
 		await deleteCachedJson("shop-prototype-catalog", keyFor(previous));
 		return next;
 	}
-	function validateCart(input: unknown): CheckoutLine[] {
-		const cart = cartSchema.parse(input);
-		const counts = new Map<string, CartLine>();
-		for (const item of cart) {
-			const key = JSON.stringify([item.productId, item.variantId]);
-			const count = (counts.get(key)?.quantity ?? 0) + item.quantity;
-			if (count > 10) throw new ShopError("Maximum 10 of each item.");
-			counts.set(key, { ...item, quantity: count });
-		}
-		// Never use Redis or browser-submitted prices/availability to authorize checkout.
-		return [...counts.values()].map(({ productId, variantId, quantity }) => {
-			const product = products.find((p) => p.id === productId);
-			const variant = product?.variants.find((v) => v.id === variantId);
-			if (!product || !variant || variant.stock < quantity)
-				throw new ShopError("An item is no longer available in that quantity.");
-			return { product: structuredClone(product), variant: structuredClone(variant), quantity };
-		});
-	}
+	const validateCart = (input: unknown) => validateCartAgainstProducts(products, input);
 	return { list, save, validateCart, snapshot };
 }
 export const shopCatalog = createPrototypeCatalog();

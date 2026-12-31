@@ -21,6 +21,7 @@
 	let cart = $state<Cart[]>([]);
 	let editing = $state<Product | null>(null);
 	let adding = $state(false);
+	let saveAttempt = $state(crypto.randomUUID());
 	let attempt = $state(crypto.randomUUID());
 	let cartItems = $derived(
 		cart.flatMap((item) => {
@@ -67,6 +68,7 @@
 	function openEditor(p: Product | null) {
 		editing = p;
 		adding = true;
+		saveAttempt = crypto.randomUUID();
 	}
 </script>
 
@@ -83,24 +85,24 @@
 			>Prototype • no real payments</span
 		>
 	</div>
-	<div class="relative overflow-hidden rounded-2xl bg-stone-950 p-7 text-stone-50 md:p-10">
-		<div class="absolute -top-20 -right-10 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl"></div>
+	<div class="bg-stout text-stout-foreground relative overflow-hidden rounded-2xl p-7 md:p-10">
+		<div class="bg-primary/10 absolute -top-20 -right-10 h-64 w-64 rounded-full blur-3xl"></div>
 		<div class="relative flex items-center justify-between gap-6">
 			<div class="max-w-xl">
-				<p class="mb-3 text-xs font-bold tracking-[0.22em] text-amber-300 uppercase">
+				<p class="text-primary mb-3 text-xs font-bold tracking-[0.22em] uppercase">
 					The club collection
 				</p>
 				<h1 class="text-4xl leading-tight font-bold tracking-tight md:text-5xl">
 					Good times.<br />Great company.
 				</h1>
-				<p class="mt-3 text-sm text-stone-300 md:text-base">
+				<p class="text-muted-foreground mt-3 text-sm md:text-base">
 					Gear up for the next meet-up. A little bit of the island, wherever you go.
 				</p>
 			</div>
 			<img
-				src="/IBCLogo.png"
+				src="/logo-ibc.webp"
 				alt="Island Beer Club logo"
-				class="hidden h-28 w-28 object-contain opacity-90 sm:block"
+				class="hidden h-auto w-32 object-contain opacity-90 sm:block"
 			/>
 		</div>
 	</div>
@@ -108,13 +110,13 @@
 		<button
 			onclick={() => (tab = "shop")}
 			class="flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold {tab === 'shop'
-				? 'border-amber-600'
+				? 'border-primary'
 				: 'text-muted-foreground border-transparent'}"><ShoppingBag size={16} /> Shop</button
 		>
 		<button
 			onclick={() => (tab = "inventory")}
 			class="flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold {tab === 'inventory'
-				? 'border-amber-600'
+				? 'border-primary'
 				: 'text-muted-foreground border-transparent'}"
 			><Settings2 size={16} /> Manage inventory</button
 		>
@@ -155,13 +157,13 @@
 							class="bg-card text-card-foreground overflow-hidden rounded-xl border shadow-sm"
 						>
 							<div
-								class="relative flex aspect-[5/3] items-center justify-center overflow-hidden bg-stone-100 dark:bg-stone-900"
+								class="bg-secondary relative flex aspect-[5/3] items-center justify-center overflow-hidden"
 							>
 								{#if product.image}
 									<img src={product.image} alt={product.name} class="h-full w-full object-cover" />
 								{:else}
 									<div
-										class="grid h-24 w-24 place-items-center rounded-full border border-stone-300/60 bg-stone-200 text-stone-600 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300"
+										class="border-border bg-accent text-accent-foreground grid h-24 w-24 place-items-center rounded-full border"
 									>
 										{#if product.category === "Apparel"}<Shirt
 												size={49}
@@ -218,7 +220,7 @@
 											(cart.find(
 												(c) => c.productId === product.id && c.variantId === selection(product).id
 											)?.quantity ?? 0) >= Math.min(10, selection(product).stock)}
-										class="flex items-center gap-2 rounded-lg bg-stone-950 px-3 py-2 text-xs font-semibold text-white disabled:opacity-40 dark:bg-amber-300 dark:text-stone-950"
+										class="bg-primary text-primary-foreground flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-40"
 										><Plus size={15} /> Add to bag</button
 									>
 								</div>
@@ -268,7 +270,7 @@
 					<input type="hidden" name="attempt" value={attempt} />
 					<button
 						disabled={cart.length === 0 || cartItems.length !== cart.length}
-						class="flex w-full items-center justify-center gap-2 rounded-lg bg-amber-300 px-3 py-3 text-sm font-semibold text-stone-950 disabled:opacity-40"
+						class="bg-primary text-primary-foreground flex w-full items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold disabled:opacity-40"
 						>{data.stripeConfigured ? "Stripe test checkout" : "Preview checkout"}<ArrowRight
 							size={16}
 						/></button
@@ -290,7 +292,7 @@
 				</div>
 				<button
 					onclick={() => openEditor(null)}
-					class="flex items-center gap-2 rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-stone-950"
+					class="bg-primary text-primary-foreground flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
 					><Plus size={16} /> Add product</button
 				>
 			</div>
@@ -329,6 +331,7 @@
 						>
 					</div>
 					<input type="hidden" name="id" value={editing?.id ?? ""} />
+					<input type="hidden" name="saveAttempt" value={saveAttempt} />
 					<div class="grid gap-3 sm:grid-cols-2">
 						<label class="text-xs font-medium"
 							>Name<input
@@ -390,7 +393,8 @@
 							rows="4"
 						></textarea></label
 					>
-					<button class="rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-stone-950"
+					<button
+						class="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-semibold"
 						>Save product</button
 					>
 				</form>
@@ -430,7 +434,10 @@
 				</table>
 			</div>
 			<p class="text-muted-foreground mt-4 flex gap-2 text-xs">
-				<Tag size={14} /> Sandbox stock resets on server restart. No real member or order data is used.
+				<Tag size={14} />
+				{data.stripeConfigured
+					? "Product details use the Stripe sandbox. Stock resets on restart and defaults to zero."
+					: "Sandbox stock resets on server restart. No real member or order data is used."}
 			</p>
 		</section>
 	{/if}

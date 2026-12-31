@@ -69,18 +69,16 @@ describe("merchandise prototype", () => {
 		const c = await catalog(),
 			lines = c.validateCart([{ productId: "tee", variantId: "s", quantity: 2 }]);
 		expect(isTestSecret("sk_live_fake")).toBe(false);
-		const send = vi
-			.fn<typeof fetch>()
-			.mockResolvedValue(
-				new Response(
-					JSON.stringify({
-						id: "cs_test_fake",
-						livemode: false,
-						url: "https://checkout.stripe.com/c/pay/cs_test_fake"
-					}),
-					{ status: 200 }
-				)
-			);
+		const send = vi.fn<typeof fetch>().mockResolvedValue(
+			new Response(
+				JSON.stringify({
+					id: "cs_test_fake",
+					livemode: false,
+					url: "https://checkout.stripe.com/c/pay/cs_test_fake"
+				}),
+				{ status: 200 }
+			)
+		);
 		const attempt = "6b111111-1111-1111-1111-111111111111";
 		await expect(
 			createTestCheckout(lines, "http://localhost:5173", "sk_live_fake", attempt, send)
@@ -92,7 +90,13 @@ describe("merchandise prototype", () => {
 			)
 		).toBe("2800");
 		expect(
-			await createTestCheckout(lines, "http://localhost:5173", "sk_test_fake", attempt, send)
+			await createTestCheckout(
+				lines.map((line) => ({ ...line, stripePriceId: "price_fake" })),
+				"http://localhost:5173",
+				"sk_test_fake",
+				attempt,
+				send
+			)
 		).toContain("checkout.stripe.com");
 		expect(send).toHaveBeenCalledOnce();
 		send.mockResolvedValueOnce(
@@ -106,7 +110,13 @@ describe("merchandise prototype", () => {
 			)
 		);
 		await expect(
-			createTestCheckout(lines, "http://localhost:5173", "sk_test_fake", attempt, send)
+			createTestCheckout(
+				lines.map((line) => ({ ...line, stripePriceId: "price_fake" })),
+				"http://localhost:5173",
+				"sk_test_fake",
+				attempt,
+				send
+			)
 		).rejects.toThrow();
 	});
 });
