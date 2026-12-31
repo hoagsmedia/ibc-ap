@@ -13,6 +13,10 @@ IBC_SHOP_PROTOTYPE=1 pnpm dev --host 127.0.0.1
 # Open http://localhost:5173/shop-prototype
 ```
 
+The shop answers only on localhost. To also open it at one private address, such as a Tailscale name,
+set `IBC_SHOP_PROTOTYPE_HOST` to that exact hostname, without a scheme or port. In sample mode everyone
+who can reach that address is a manager. Leave it unset otherwise, and never use a public hostname.
+
 Run from a clean dev checkout with no production `DATABASE_URL` or Redis credentials. The existing
 IBC dev hook can access the configured database. Never copy production .env files into the prototype.
 Use a separate local Redis if available and set `REDIS_URL` and an isolated `IBC_CACHE_REDIS_PREFIX`.
