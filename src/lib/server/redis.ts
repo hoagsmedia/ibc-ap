@@ -10,7 +10,8 @@ export type SearchCacheNamespace =
 	| "rollout-eligible-member-search"
 	| "session-validation"
 	| "dashboard-club-stats"
-	| "admin-stats-overview";
+	| "admin-stats-overview"
+	| "shop-prototype-catalog";
 
 type CacheBackend = "upstash-rest" | "redis-url" | "disabled";
 
