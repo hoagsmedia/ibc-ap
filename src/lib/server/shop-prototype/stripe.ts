@@ -45,6 +45,7 @@ export async function createTestCheckout(
 		throw new Error("A persistent Stripe Price is required for sandbox Checkout.");
 	return (await postSession(makeCheckoutParams(lines, origin), secret, idempotencyKey, send)).url;
 }
+export class RejectedSession extends Error {}
 export async function postSession(
 	body: URLSearchParams,
 	secret: string,
@@ -63,6 +64,8 @@ export async function postSession(
 		body,
 		signal: AbortSignal.timeout(8000)
 	});
+	if (response.status === 400 && (await response.json()).error?.type === "invalid_request_error")
+		throw new RejectedSession("Stripe rejected the Checkout parameters.");
 	if (!response.ok) throw new Error("Stripe test checkout could not be created.");
 	const session = (await response.json()) as { id?: string; url?: string; livemode?: boolean };
 	if (

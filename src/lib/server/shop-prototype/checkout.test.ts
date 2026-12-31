@@ -1,7 +1,7 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { describe, expect, it, vi, afterAll } from "vitest";
 import { localLedger } from "./ledger";
-import { checkoutService, verifiedSession } from "./checkout";
+import { checkoutService, verifiedEvent } from "./checkout";
 import { skuId } from "./stripe-catalog";
 import { createPrototypeCatalog } from "./catalog";
 
@@ -19,10 +19,15 @@ function event(id: string, attempt: string, type: string) {
 }
 it("rejects a tampered event and an old signature", () => {
 	const { raw, header } = event("cs_test_mock", randomUUID(), "completed");
-	expect(() => verifiedSession(raw + " ", header, "whsec_mock")).toThrow();
-	expect(() => verifiedSession(raw, header.replace(/t=\d+/, "t=1"), "whsec_mock")).toThrow();
+	expect(() => verifiedEvent(raw + " ", header, "whsec_mock")).toThrow();
+	expect(() => verifiedEvent(raw, header.replace(/t=\d+/, "t=1"), "whsec_mock")).toThrow();
 });
 it("refuses a non-sandbox port", () => expect(() => localLedger("5432")).toThrow());
+it("rejects arbitrary database hosts and socket paths", () => {
+	for (const value of ["localhost", "/tmp", "/tmp/ibc-shop-123456/other", ""]) {
+		expect(() => localLedger("55483", value)).toThrow(/private sandbox socket/);
+	}
+});
 describe.skipIf(process.env.IBC_SHOP_TEST_PORT !== "55483")("local PostgreSQL checkout", () => {
 	const db = localLedger("55483");
 	afterAll(() => db.close());
@@ -107,13 +112,16 @@ describe.skipIf(process.env.IBC_SHOP_TEST_PORT !== "55483")("local PostgreSQL ch
 			expect(new Headers(a.headers).get("Idempotency-Key")).toBe("ibc-checkout-" + attempt);
 			expect(a.headers).toEqual(b.headers);
 			expect(String(a.body)).toBe(String(b.body));
+			const params = new URLSearchParams(String(a.body));
+			expect(params.get("allowed_payment_method_types[0]")).toBe("card");
+			expect(params.has("payment_method_types[0]")).toBe(false);
 			expect(await service.reconcile(id)).toBe(false);
 			expect((await db.stock()).get(sku)).toBe(0);
 			expect((await db.held())[sku]).toBe(1);
 			await expect(db.advance(attempt, "new", "manager")).rejects.toThrow();
 			status = state === "paid" ? "complete" : "expired";
 			const { raw, header } = event(id, attempt, state === "paid" ? "completed" : "expired");
-			const replay = () => service.reconcile(verifiedSession(raw, header, "whsec_mock")!);
+			const replay = () => service.reconcile(verifiedEvent(raw, header, "whsec_mock")!.id);
 			expect((await Promise.all([replay(), replay()])).sort()).toEqual([false, true]);
 			expect((await db.find(attempt)).state).toBe(state);
 			if (state === "paid") {

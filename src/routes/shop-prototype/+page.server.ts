@@ -1,3 +1,4 @@
+import { paymentOperations } from "$lib/server/shop-prototype/refunds";
 import { createHash, randomUUID } from "node:crypto";
 import { error, fail, redirect } from "@sveltejs/kit";
 import type { Actions, PageServerLoad } from "./$types";
@@ -7,7 +8,7 @@ import { shopPrototypeAvailable } from "$lib/server/shop-prototype/availability"
 import { checkoutService } from "$lib/server/shop-prototype/checkout";
 import { sandboxLedger } from "$lib/server/shop-prototype/ledger";
 import { mayManage, sample, step } from "$lib/server/shop-prototype/staff";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 
 function requirePrototype(url: URL) {
 	if (!shopPrototypeAvailable(url)) error(404);
@@ -25,6 +26,9 @@ function safeError(cause: unknown) {
 export const load: PageServerLoad = async ({ url, setHeaders, locals }) => {
 	requirePrototype(url);
 	setHeaders({ "Cache-Control": "private, no-store" });
+	const key = process.env.IBC_STRIPE_TEST_SECRET;
+	if (key && process.env.IBC_STRIPE_TEST_WEBHOOK_SECRET)
+		await paymentOperations(sandboxLedger(), key, getStripeCatalog(key).invalidate).sweep();
 	const products = await backend().list();
 	const manager = mayManage(locals);
 	const db = manager && process.env.IBC_STRIPE_TEST_SECRET ? sandboxLedger() : null;
@@ -46,6 +50,45 @@ export const load: PageServerLoad = async ({ url, setHeaders, locals }) => {
 };
 
 export const actions: Actions = {
+	payment: async ({ url, request, locals }) => {
+		requirePrototype(url);
+		const key = process.env.IBC_STRIPE_TEST_SECRET;
+		if (!key || !mayManage(locals) || !locals.user) error(403);
+		if (!process.env.IBC_STRIPE_TEST_WEBHOOK_SECRET?.startsWith("whsec_"))
+			return fail(409, { message: "Start local webhook forwarding first." });
+		const fields = await request.formData();
+		const id = String(fields.get("order") ?? "");
+		const action = fields.get("operation");
+		const ops = paymentOperations(sandboxLedger(), key, getStripeCatalog(key).invalidate);
+		try {
+			if (action === "refund" && fields.get("confirm") === "refund") {
+				const stage = z.enum(["new", "packed", "fulfilled"]).parse(fields.get("from"));
+				const status = await ops.refund(id, locals.user.id, stage);
+				return {
+					advanced:
+						status === "succeeded"
+							? "Full refund verified."
+							: status === "failed"
+								? "Refund failed. Review in Stripe."
+								: "Refund pending. Refresh to check Stripe."
+				};
+			}
+			if (action === "check" || (action === "expire" && fields.get("confirm") === "expire")) {
+				const state = await ops.recover(id, action === "expire");
+				return {
+					advanced:
+						state === "held"
+							? "Checkout is still open. Stock remains reserved."
+							: state === "paid"
+								? "Payment verified."
+								: "Checkout expired. Stock released."
+				};
+			}
+			return fail(400, { message: "Confirm this operation first." });
+		} catch (cause) {
+			return fail(409, { message: safeError(cause) });
+		}
+	},
 	advance: async ({ url, request, locals }) => {
 		requirePrototype(url);
 		if (!mayManage(locals)) error(403);

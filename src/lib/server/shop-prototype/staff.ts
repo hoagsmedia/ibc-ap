@@ -6,6 +6,8 @@ export type StaffOrder = {
 	created_at: Date;
 	state: "paid" | "held" | "expired";
 	fulfillment: "new" | "packed" | "fulfilled";
+	refund_status?: "pending" | "failed" | "succeeded" | null;
+	unbound?: boolean;
 	items: { name?: string; label?: string; sku: string; quantity: number; cents: number }[];
 };
 export const step = z.enum(["new", "packed"]);
