@@ -1,3 +1,4 @@
+import { sandboxLedger, type Ledger } from "./ledger";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { deleteCachedJson, readThroughJson } from "$lib/server/redis";
@@ -13,7 +14,7 @@ import { isTestSecret } from "./stripe";
 const marker = "ibc-merch-sandbox-v1";
 const safeId = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/);
 const key = (value: string) => createHash("sha256").update(value).digest("hex");
-const skuId = (group: string, variant: string) =>
+export const skuId = (group: string, variant: string) =>
 	"ibc_merch_" + key(JSON.stringify([group, variant])).slice(0, 40);
 const priceSchema = z.object({
 	id: z.string().regex(/^price_[A-Za-z0-9_]+$/),
@@ -149,11 +150,15 @@ function createTransport(secret: string, send: typeof fetch) {
 	};
 }
 
-export function createStripeCatalog(secret: string, send = fetch) {
+export function createStripeCatalog(secret: string, send = fetch, ledger?: Ledger) {
 	const api = createTransport(secret, send);
-	// Stock stays process-local for this gated sandbox. Stripe holds product/price details,
-	// never authoritative quantities, and a restart safely exposes zero available inventory.
-	const stock = new Map<string, number>();
+	// Unit tests can omit the DB. The route always supplies a local ledger.
+	const memory = new Map<string, number>();
+	const stock = async () => (ledger ? ledger.stock() : memory);
+	function invalidate() {
+		revision++;
+		pending = undefined;
+	}
 	const instance = randomUUID();
 	let revision = 0;
 	const cacheKey = (rev: number) => ({
@@ -200,7 +205,7 @@ export function createStripeCatalog(secret: string, send = fetch) {
 			keyParts: cacheKey(version),
 			ttlSeconds: 120,
 			label: "IBC Stripe sandbox catalog",
-			loader: async () => groupProducts(await fetchOwned(), stock)
+			loader: async () => groupProducts(await fetchOwned(), await stock())
 		});
 		pending = { version, promise };
 		try {
@@ -295,7 +300,9 @@ export function createStripeCatalog(secret: string, send = fetch) {
 				)
 					throw new ShopError("Stripe product verification failed; retry the same edit.");
 			}
-			for (const v of parsed.variants) stock.set(skuId(group, v.id), v.stock);
+			const entries = new Map(parsed.variants.map((v) => [skuId(group, v.id), v.stock]));
+			if (ledger) await ledger.save(entries);
+			else for (const [sku, n] of entries) memory.set(sku, n);
 			return { ...parsed, id: group };
 		} finally {
 			const previous = revision;
@@ -309,7 +316,7 @@ export function createStripeCatalog(secret: string, send = fetch) {
 	}
 	async function validateCart(input: unknown): Promise<CheckoutLine[]> {
 		// Always re-read current Stripe product/default-price IDs rather than trusting UI or cache.
-		const groups = groupProducts(await fetchOwned(), stock);
+		const groups = groupProducts(await fetchOwned(), await stock());
 		return validateCartAgainstProducts(
 			groups.map((g) => g.product),
 			input
@@ -327,11 +334,12 @@ export function createStripeCatalog(secret: string, send = fetch) {
 			.filter((p) => p.metadata.ibc_group === group)
 			.map((p) => ({ id: p.metadata.ibc_variant, label: p.metadata.ibc_option }));
 	}
-	return { list, save, validateCart, existingVariants };
+	return { list, save, validateCart, existingVariants, invalidate };
 }
 
 let current: { secret: string; catalog: ReturnType<typeof createStripeCatalog> } | undefined;
 export function getStripeCatalog(secret: string) {
-	if (current?.secret !== secret) current = { secret, catalog: createStripeCatalog(secret) };
+	if (current?.secret !== secret)
+		current = { secret, catalog: createStripeCatalog(secret, fetch, sandboxLedger()) };
 	return current.catalog;
 }

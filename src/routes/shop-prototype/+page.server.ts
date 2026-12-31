@@ -4,7 +4,9 @@ import type { Actions, PageServerLoad } from "./$types";
 import { shopCatalog, ShopError } from "$lib/server/shop-prototype/catalog";
 import { getStripeCatalog } from "$lib/server/shop-prototype/stripe-catalog";
 import { shopPrototypeAvailable } from "$lib/server/shop-prototype/availability";
-import { createTestCheckout } from "$lib/server/shop-prototype/stripe";
+import { checkoutService } from "$lib/server/shop-prototype/checkout";
+import { sandboxLedger } from "$lib/server/shop-prototype/ledger";
+import { requireUser } from "$lib/server/authz";
 import { ZodError } from "zod";
 
 function requirePrototype(url: URL) {
@@ -31,8 +33,12 @@ export const load: PageServerLoad = async ({ url, setHeaders }) => {
 };
 
 export const actions: Actions = {
-	save: async ({ url, request }) => {
+	save: async ({ url, request, locals }) => {
 		requirePrototype(url);
+		if (process.env.IBC_STRIPE_TEST_SECRET) {
+			const manager = requireUser(locals);
+			if (!manager.id || manager.id !== process.env.IBC_SHOP_MANAGER_ID) error(403);
+		}
 		const fields = await request.formData();
 		try {
 			const rawPrice = String(fields.get("price") ?? "");
@@ -89,20 +95,25 @@ export const actions: Actions = {
 		const fields = await request.formData();
 		let target: string | undefined;
 		try {
-			const lines = await backend().validateCart(JSON.parse(String(fields.get("cart") ?? "")));
+			const cart = String(fields.get("cart") ?? "");
 			const secret = process.env.IBC_STRIPE_TEST_SECRET;
-			if (secret)
-				target = await createTestCheckout(
-					lines,
+			if (secret) {
+				if (!process.env.IBC_STRIPE_TEST_WEBHOOK_SECRET?.startsWith("whsec_"))
+					throw new ShopError("Set up local webhook forwarding before test checkout.");
+				const catalog = getStripeCatalog(secret);
+				target = await checkoutService(sandboxLedger(), secret, catalog.invalidate).start(
+					String(fields.get("attempt") ?? ""),
 					url.origin,
-					secret,
-					String(fields.get("attempt") ?? "")
+					cart,
+					() => catalog.validateCart(JSON.parse(cart))
 				);
-			else
+			} else {
+				const lines = shopCatalog.validateCart(JSON.parse(cart));
 				return {
 					demoCheckout: true,
 					totalCents: lines.reduce((n, line) => n + line.product.priceCents * line.quantity, 0)
 				};
+			}
 		} catch (cause) {
 			return fail(400, { message: safeError(cause) });
 		}

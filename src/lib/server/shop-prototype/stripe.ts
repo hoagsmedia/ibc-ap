@@ -43,6 +43,15 @@ export async function createTestCheckout(
 	if (!/^[0-9a-f-]{36}$/i.test(idempotencyKey)) throw new Error("Invalid checkout attempt.");
 	if (!lines.length || lines.some((line) => !line.stripePriceId))
 		throw new Error("A persistent Stripe Price is required for sandbox Checkout.");
+	return (await postSession(makeCheckoutParams(lines, origin), secret, idempotencyKey, send)).url;
+}
+export async function postSession(
+	body: URLSearchParams,
+	secret: string,
+	idempotencyKey: string,
+	send: typeof fetch
+) {
+	if (!isTestSecret(secret)) throw new Error("Sandbox key required.");
 	const response = await send("https://api.stripe.com/v1/checkout/sessions", {
 		method: "POST",
 		headers: {
@@ -51,7 +60,7 @@ export async function createTestCheckout(
 			"Stripe-Version": "2026-12-16.endive",
 			"Idempotency-Key": idempotencyKey
 		},
-		body: makeCheckoutParams(lines, origin),
+		body,
 		signal: AbortSignal.timeout(8000)
 	});
 	if (!response.ok) throw new Error("Stripe test checkout could not be created.");
@@ -65,5 +74,5 @@ export async function createTestCheckout(
 	const url = new URL(session.url);
 	if (url.protocol !== "https:" || url.hostname !== "checkout.stripe.com")
 		throw new Error("Unexpected checkout destination.");
-	return url.toString();
+	return { id: session.id, url: url.toString() };
 }

@@ -28,8 +28,8 @@ Use a separate local Redis if available and set `REDIS_URL` and an isolated `IBC
 - With the key, add synthetic merchandise through Manage inventory. The first catalog is empty.
   Each size/color combination becomes a Stripe Product with stable scoped product ID, name,
   description, public image URL, grouping/variant metadata, and one-time USD Price. Product and Price
-  data persist in Stripe across app restarts. The sandbox's stock numbers reset to zero after restart
-  (no Neon writes). Edit stock to enable test checkout.
+  data persist in Stripe across app restarts. The local PostgreSQL ledger retains stock across app restarts.
+  Missing SKUs start at zero. No Neon writes.
 - Product edits are verified by direct retrieve, not eventual-consistency Search. Stock-only edits
   skip Stripe mutations; repricing creates a new Price and changes the default Price instead of
   mutating the amount. Older Prices remain intact in the sandbox. Removing variants is intentionally
@@ -54,14 +54,48 @@ Use a separate local Redis if available and set `REDIS_URL` and an isolated `IBC
 | Redis                      | Short-lived public catalog and safe stock-availability snapshot; invalidate after local edits and verified Stripe product/price events                                              |
 | Neon                       | Small authoritative stock and reservation table, order and fulfillment state, permission audit and webhook event deduplication; no duplicate product descriptions, prices or images |
 
-Keep browse pages and product filtering out of Neon; preload/cached snapshots allow it to scale to zero.
-For checkout allocate stock in a Neon transaction, create a pending order with an idempotency key,
-then create the Checkout Session. Handle crashes and partial failures with a bounded reservation
-expiry and a reconciliation/retry job. Confirm paid state only using verified Stripe webhooks and
-server-side Session/line-item retrieval; process duplicate and delayed deliveries idempotently.
-Release expired reservations and handle refunds/fulfillment separately. Never decrement stock
-solely from public browsing or a redirect. The current prototype does **not** implement durable
-inventory reservations, order fulfillment, webhook handling or refunds.
+## Test the checkout ledger locally
+
+Use Node 22 and a **disposable local PostgreSQL cluster**. The ledger only accepts
+127.0.0.1:55483, role ibc_test, database postgres. It ignores DATABASE_URL. Never forward
+this port to a shared service. The SQL below belongs only to this disposable cluster.
+
+```sh
+# With local PostgreSQL binaries installed, in a clean shell without cloud credentials
+export PGDATA="$(mktemp -d)"
+initdb -U ibc_test -A trust -E UTF8 --locale=C
+pg_ctl -o "-h 127.0.0.1 -p 55483 -k ''" -l "$PGDATA/server.log" -w start
+psql -h 127.0.0.1 -p 55483 -U ibc_test -d postgres -v ON_ERROR_STOP=1 -f src/lib/server/shop-prototype/sandbox.sql
+export IBC_SHOP_TEST_PORT=55483
+pnpm exec vitest run shop-prototype src/lib/server/redis.test.ts src/lib/server/redis-timeout.test.ts
+pg_ctl -m fast stop
+```
+
+The four PostgreSQL tests skip without the explicit port. They use synthetic responses and
+signed fixtures. Seed mode still works without a database. For a later authorized IBC sandbox
+run, start the same database, set the port, and inject the approved test key and a separate
+IBC_STRIPE_TEST_WEBHOOK_SECRET server-side. Use the Stripe CLI authenticated to that sandbox only
+to forward checkout.session.completed and checkout.session.expired to
+http://127.0.0.1:5173/shop-prototype/webhook. Keep the CLI running. Use a fresh local cluster
+per sandbox. The Stripe inventory save action requires the existing signed-in user to match
+IBC_SHOP_MANAGER_ID. Use a synthetic account with isolated local app auth data. No one has been
+assigned. The demo editor remains visible. A full manager interface and order list are pending.
+
+Checkout revalidates against Stripe and local stock. A transaction holds all items or none,
+then Stripe receives a card-only request with a one-hour expiry. Retry the unchanged bag with
+the same attempt after a timeout. The ledger preserves the original request fields and stops
+creation retries after 23 hours. A verified event triggers direct Session and line-item retrieval.
+Only complete/paid or expired/unpaid can settle the locked order. Replays are harmless.
+Neither a browser return nor a local timer releases inventory. If creation is ambiguous or
+events are missed, stock stays held. Redeliver the original event or reconcile the known
+Session ID with checkoutService.reconcile. Automated recovery of abandoned attempts, manager
+edit conflict detection across stale tabs, refunds and fulfillment remain open. Cache revision
+invalidation is per dev process. A deployed implementation needs shared invalidation.
+
+See [Session expiry](https://docs.stripe.com/api/checkout/sessions/create),
+[idempotency](https://docs.stripe.com/api/idempotent_requests),
+[fulfillment](https://docs.stripe.com/checkout/fulfillment?ui=full-page)
+and [signature verification](https://docs.stripe.com/webhooks).
 
 ## Stripe API capabilities to adopt
 
@@ -83,8 +117,10 @@ inventory reservations, order fulfillment, webhook handling or refunds.
   least privilege. No live key at this stage.
 - [Pricing](https://stripe.com/payments/pricing): standard payments include Checkout; transaction
   fees apply. Stripe Tax and other optional products may incur additional fees, so leave them off
-  until sales-tax requirements and costs are confirmed. Do not assume Vercel Hobby is eligible for
-  a commercial live shop or that Redis/object storage quotas will remain free.
+  until sales-tax requirements and costs are confirmed. US domestic cards on standard pricing cost 2.9% + $0.30 per successful transaction.
+  [Vercel Hobby terms](https://vercel.com/legal/terms) limit use to personal or non-commercial
+  projects. Confirm existing commercial coverage before launch. [Pro](https://vercel.com/pricing)
+  starts at $20/month. Verify existing quotas for database, cache and uploads before launch.
 
 ## Before production
 
