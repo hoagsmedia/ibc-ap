@@ -1,8 +1,16 @@
+import { nextStage, type StaffOrder } from "./staff";
 import postgres from "postgres";
 import { ShopError } from "./catalog";
 import { z } from "zod";
 
-export type Item = { sku: string; price: string; quantity: number; cents: number };
+export type Item = {
+	name?: string;
+	label?: string;
+	sku: string;
+	price: string;
+	quantity: number;
+	cents: number;
+};
 type Order = {
 	attempt: string;
 	cart: string;
@@ -90,7 +98,35 @@ export function localLedger(port: string) {
 			return true;
 		});
 	}
-	return { find, stock, save, reserve, bind, settle, close: () => sql.end() };
+	async function orders() {
+		return await sql<
+			StaffOrder[]
+		>`select attempt,created_at,items,state,fulfillment from ibc_test_orders order by created_at desc,attempt desc`;
+	}
+	async function advance(id: string, from: "new" | "packed", actor: string) {
+		z.string().uuid().parse(id);
+		const changed =
+			await sql`update ibc_test_orders set fulfillment=${nextStage(from)},updated_by=${actor},updated_at=now()
+ where attempt=${id} and state='paid' and fulfillment=${from} returning attempt`;
+		if (!changed.length)
+			throw new ShopError("Order unavailable or already updated. Refresh the list.");
+	}
+	async function held() {
+		const rows = await sql`select sku,held from ibc_test_stock where held>0`;
+		return Object.fromEntries(rows.map((r) => [r.sku, Number(r.held)])) as Record<string, number>;
+	}
+	return {
+		orders,
+		advance,
+		held,
+		find,
+		stock,
+		save,
+		reserve,
+		bind,
+		settle,
+		close: () => sql.end()
+	};
 }
 export type Ledger = ReturnType<typeof localLedger>;
 let current: Ledger | undefined;

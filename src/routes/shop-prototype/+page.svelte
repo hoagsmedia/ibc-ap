@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Orders from "./Orders.svelte";
 	import { enhance } from "$app/forms";
 	import ShoppingBag from "@lucide/svelte/icons/shopping-bag";
 	import Shirt from "@lucide/svelte/icons/shirt";
@@ -16,7 +17,28 @@
 	let { data, form }: PageProps = $props();
 	type Product = (typeof data.products)[number];
 	type Cart = { productId: string; variantId: string; quantity: number };
-	let tab = $state<"shop" | "inventory">("shop");
+	let tab = $state<"shop" | "inventory" | "orders">("shop");
+	let options = $state<{ id: string; label: string; stock: number; existing: boolean }[]>([]);
+	let search = $state("");
+	let stockFilter = $state("All stock");
+	let filtered = $derived(
+		data.products.filter(
+			(p) =>
+				[p.name, p.category, ...p.variants.map((v) => v.label)]
+					.join(" ")
+					.toLowerCase()
+					.includes(search.trim().toLowerCase()) &&
+				p.variants.some(
+					(v) =>
+						stockFilter === "All stock" ||
+						(stockFilter === "Sold out" ? v.stock === 0 : v.stock > 0 && v.stock <= 3)
+				)
+		)
+	);
+	function addOption() {
+		options.push({ id: crypto.randomUUID(), label: "", stock: 0, existing: false });
+	}
+
 	let selections = $state<Record<string, string>>({});
 	let cart = $state<Cart[]>([]);
 	let editing = $state<Product | null>(null);
@@ -67,6 +89,9 @@
 	}
 	function openEditor(p: Product | null) {
 		editing = p;
+		options = p
+			? p.variants.map((v) => ({ ...v, existing: true }))
+			: [{ id: crypto.randomUUID(), label: "One size", stock: 0, existing: false }];
 		adding = true;
 		saveAttempt = crypto.randomUUID();
 	}
@@ -85,55 +110,71 @@
 			>Prototype • no real payments</span
 		>
 	</div>
-	<div class="bg-stout text-stout-foreground relative overflow-hidden rounded-2xl p-7 md:p-10">
-		<div class="bg-primary/10 absolute -top-20 -right-10 h-64 w-64 rounded-full blur-3xl"></div>
-		<div class="relative flex items-center justify-between gap-6">
-			<div class="max-w-xl">
-				<p class="text-primary mb-3 text-xs font-bold tracking-[0.22em] uppercase">
-					The club collection
-				</p>
-				<h1 class="text-4xl leading-tight font-bold tracking-tight md:text-5xl">
-					Good times.<br />Great company.
-				</h1>
-				<p class="text-muted-foreground mt-3 text-sm md:text-base">
-					Gear up for the next meet-up. A little bit of the island, wherever you go.
-				</p>
+	{#if tab === "shop"}<div
+			class="bg-stout text-stout-foreground relative overflow-hidden rounded-2xl p-7 md:p-10"
+		>
+			<div class="bg-primary/10 absolute -top-20 -right-10 h-64 w-64 rounded-full blur-3xl"></div>
+			<div class="relative flex items-center justify-between gap-6">
+				<div class="max-w-xl">
+					<p class="text-primary mb-3 text-xs font-bold tracking-[0.22em] uppercase">
+						The club collection
+					</p>
+					<h1 class="text-4xl leading-tight font-bold tracking-tight md:text-5xl">
+						Good times.<br />Great company.
+					</h1>
+					<p class="text-muted-foreground mt-3 text-sm md:text-base">
+						Gear up for the next meet-up. A little bit of the island, wherever you go.
+					</p>
+				</div>
+				<img
+					src="/logo-ibc.webp"
+					alt="Island Beer Club logo"
+					class="hidden h-auto w-32 object-contain opacity-90 sm:block"
+				/>
 			</div>
-			<img
-				src="/logo-ibc.webp"
-				alt="Island Beer Club logo"
-				class="hidden h-auto w-32 object-contain opacity-90 sm:block"
-			/>
 		</div>
-	</div>
-	<div class="my-7 flex items-center gap-2 border-b">
+	{:else}<h1 class="text-3xl font-bold">Shop management</h1>{/if}
+	<div class="my-6 flex flex-wrap items-center gap-1 border-b">
 		<button
 			onclick={() => (tab = "shop")}
 			class="flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold {tab === 'shop'
 				? 'border-primary'
 				: 'text-muted-foreground border-transparent'}"><ShoppingBag size={16} /> Shop</button
 		>
-		<button
-			onclick={() => (tab = "inventory")}
-			class="flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold {tab === 'inventory'
-				? 'border-primary'
-				: 'text-muted-foreground border-transparent'}"
-			><Settings2 size={16} /> Manage inventory</button
-		>
+		{#if data.manager}<button
+				onclick={() => (tab = "inventory")}
+				class="flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold {tab ===
+				'inventory'
+					? 'border-primary'
+					: 'text-muted-foreground border-transparent'}"
+				><Settings2 size={16} /> Manage inventory</button
+			>
+			<button
+				onclick={() => (tab = "orders")}
+				class="flex items-center gap-2 border-b-2 px-3 py-3 text-sm font-semibold {tab === 'orders'
+					? 'border-primary'
+					: 'text-muted-foreground border-transparent'}"><Package size={16} /> Orders</button
+			>{/if}
 	</div>
+	{#if form?.advanced && tab === "orders"}<p
+			role="status"
+			class="mb-4 rounded-lg bg-green-600/10 p-3 text-sm"
+		>
+			{form.advanced}
+		</p>{/if}
 	{#if form?.message}<p
 			role="alert"
 			class="border-destructive/30 bg-destructive/10 text-destructive mb-4 rounded-lg border p-3 text-sm"
 		>
 			{form.message}
 		</p>{/if}
-	{#if form?.saved}<p
+	{#if form?.saved && tab === "inventory" && !adding}<p
 			role="status"
 			class="mb-4 flex items-center gap-2 rounded-lg border border-green-600/20 bg-green-500/10 p-3 text-sm"
 		>
 			<Check size={18} /> Product saved. Catalog cache refreshed.
 		</p>{/if}
-	{#if form?.demoCheckout}<p
+	{#if form?.demoCheckout && tab === "shop"}<p
 			role="status"
 			class="mb-4 flex items-center gap-2 rounded-lg border border-green-600/20 bg-green-500/10 p-3 text-sm"
 		>
@@ -281,7 +322,9 @@
 				</p>
 			</aside>
 		</div>
-	{:else}
+	{:else if tab === "orders" && data.manager}
+		<Orders orders={data.orders} demo={!data.stripeConfigured} />
+	{:else if data.manager}
 		<section>
 			<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
 				<div>
@@ -302,7 +345,7 @@
 					<p class="text-2xl font-bold">{data.products.length}</p>
 				</div>
 				<div class="rounded-xl border p-4">
-					<p class="text-muted-foreground text-xs">Units in stock</p>
+					<p class="text-muted-foreground text-xs">Units available</p>
 					<p class="text-2xl font-bold">
 						{data.products.reduce((n, p) => n + p.variants.reduce((s, v) => s + v.stock, 0), 0)}
 					</p>
@@ -381,25 +424,71 @@
 							rows="2"
 						></textarea></label
 					>
-					<label class="block text-xs font-medium"
-						>Options and quantities <span class="text-muted-foreground"
-							>(one per line: size/color | stock)</span
-						><textarea
-							name="variants"
-							required
-							value={editing?.variants.map((v) => v.label + " | " + v.stock).join("\n") ??
-								"One size | 0"}
-							class="bg-background mt-1 w-full rounded-md border p-2 text-sm"
-							rows="4"
-						></textarea></label
-					>
+					<fieldset class="space-y-2">
+						<legend class="mb-2 font-semibold">Sizes and colors</legend>
+						{#each options as option, i (option.id)}
+							<div class="flex items-end gap-2">
+								<label class="min-w-0 flex-1 text-xs font-medium"
+									>Option {i + 1}<input
+										name="option"
+										required
+										maxlength="60"
+										placeholder="Medium · Navy"
+										readonly={data.stripeConfigured && option.existing}
+										bind:value={option.label}
+										class="bg-background read-only:bg-muted mt-1 w-full rounded-md border p-2 text-sm"
+									/></label
+								>
+								<label class="w-24 text-xs font-medium"
+									>Available<input
+										name="quantity"
+										type="number"
+										min="0"
+										max="9999"
+										required
+										bind:value={option.stock}
+										class="bg-background mt-1 w-full rounded-md border p-2 text-sm"
+									/></label
+								>
+								{#if !option.existing && options.length > 1}<button
+										type="button"
+										class="p-2"
+										aria-label={"Remove option " + (i + 1)}
+										onclick={() => options.splice(i, 1)}><X size={16} /></button
+									>{/if}
+							</div>
+						{/each}
+						<button
+							class="rounded-lg border p-2 text-sm"
+							type="button"
+							disabled={options.length >= 20}
+							onclick={addOption}>+ Add option</button
+						>
+					</fieldset>
 					<button
 						class="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-semibold"
 						>Save product</button
 					>
 				</form>
 			{/if}
-			<div class="overflow-auto rounded-xl border">
+			<div class="mb-4 flex flex-wrap gap-2">
+				<input
+					aria-label="Find merchandise"
+					placeholder="Find a product, size or color"
+					type="search"
+					class="bg-background min-w-0 grow rounded-lg border p-2.5 text-sm"
+					bind:value={search}
+				/>
+				<select
+					aria-label="Stock level"
+					class="bg-background rounded-lg border p-2.5 text-sm"
+					bind:value={stockFilter}
+					><option>All stock</option><option value="Low">Low stock (1–3)</option><option
+						>Sold out</option
+					></select
+				>
+			</div>
+			<div class="bg-card overflow-auto rounded-xl border">
 				<table class="w-full text-left text-sm">
 					<thead class="bg-muted/60 text-muted-foreground text-xs"
 						><tr
@@ -409,7 +498,7 @@
 						></thead
 					>
 					<tbody
-						>{#each data.products as p (p.id)}
+						>{#each filtered as p (p.id)}
 							<tr class="border-t"
 								><td class="p-3"
 									><span class="block font-semibold">{p.name}</span><span
@@ -420,7 +509,11 @@
 											class="bg-muted mr-1 mb-1 inline-block rounded-full px-2 py-1 text-xs {v.stock ===
 											0
 												? 'text-destructive'
-												: ''}">{v.label}: {v.stock}</span
+												: ''}"
+											>{v.label} · {v.stock === 0
+												? "Sold out"
+												: v.stock}{#if data.reserved[p.id + "/" + v.id]}
+												· {data.reserved[p.id + "/" + v.id]} reserved{/if}</span
 										>{/each}</td
 								><td class="p-3 text-right"
 									><button
@@ -429,14 +522,15 @@
 									></td
 								></tr
 							>
-						{/each}</tbody
+						{:else}<tr><td colspan="4" class="p-5 text-center">No matching products.</td></tr
+							>{/each}</tbody
 					>
 				</table>
 			</div>
 			<p class="text-muted-foreground mt-4 flex gap-2 text-xs">
 				<Tag size={14} />
 				{data.stripeConfigured
-					? "Product details use the Stripe sandbox. Stock resets on restart and defaults to zero."
+					? "Product details use the Stripe sandbox. Available stock excludes active reservations."
 					: "Sandbox stock resets on server restart. No real member or order data is used."}
 			</p>
 		</section>

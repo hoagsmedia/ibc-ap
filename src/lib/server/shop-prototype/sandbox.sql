@@ -15,3 +15,8 @@ create table if not exists ibc_test_orders (
  state text not null default 'held' check (state in ('held','paid','expired')),
  settled_at timestamptz
 );
+
+alter table ibc_test_orders add column if not exists fulfillment text not null default 'new'
+ check (fulfillment in ('new','packed','fulfilled') and (state='paid' or fulfillment='new'));
+alter table ibc_test_orders add column if not exists updated_by text;
+alter table ibc_test_orders add column if not exists updated_at timestamptz;

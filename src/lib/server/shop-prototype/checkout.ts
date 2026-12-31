@@ -18,6 +18,8 @@ export function checkoutService(db: Ledger, secret: string, invalidate: () => vo
 		if (!order) {
 			const items = (await validate()).map((line) => ({
 				sku: skuId(line.product.id, line.variant.id),
+				name: line.product.name,
+				label: line.variant.label,
 				quantity: line.quantity,
 				price: z
 					.string()

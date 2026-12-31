@@ -79,7 +79,23 @@ to forward checkout.session.completed and checkout.session.expired to
 http://127.0.0.1:5173/shop-prototype/webhook. Keep the CLI running. Use a fresh local cluster
 per sandbox. The Stripe inventory save action requires the existing signed-in user to match
 IBC_SHOP_MANAGER_ID. Use a synthetic account with isolated local app auth data. No one has been
-assigned. The demo editor remains visible. A full manager interface and order list are pending.
+assigned. The staff tabs appear for that manager in Stripe mode. In seed mode they use sample data.
+Reapply sandbox.sql to an existing local ledger before running this revision.
+
+## Staff walkthrough
+
+Open /shop-prototype. In Manage inventory, search for an item or filter by stock level.
+Add a product, set a USD price and add a row per option (for example Medium, Navy).
+Stock is the available count. Reserved units appear separately in sandbox mode.
+Existing Stripe option names stay fixed to preserve SKU identity. Edits during a hold
+are blocked by the ledger. Refresh before editing, as stale forms can overwrite later counts.
+
+Orders shows searchable item details, totals and status. Use Mark packed after preparing
+a paid order, then Mark fulfilled and confirm after handoff. No shipping label, email, charge,
+refund or inventory adjustment is triggered. Concurrent updates require the expected prior
+stage. Paid order details come from item snapshots, with a SKU fallback on older rows.
+Seed checkout adds a simulated order without decrementing sample stock. Seed changes reset
+on server restart. Real customer details are excluded from the prototype.
 
 Checkout revalidates against Stripe and local stock. A transaction holds all items or none,
 then Stripe receives a card-only request with a one-hour expiry. Retry the unchanged bag with

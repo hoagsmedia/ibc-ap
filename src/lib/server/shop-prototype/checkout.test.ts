@@ -109,11 +109,24 @@ describe.skipIf(process.env.IBC_SHOP_TEST_PORT !== "55483")("local PostgreSQL ch
 			expect(String(a.body)).toBe(String(b.body));
 			expect(await service.reconcile(id)).toBe(false);
 			expect((await db.stock()).get(sku)).toBe(0);
+			expect((await db.held())[sku]).toBe(1);
+			await expect(db.advance(attempt, "new", "manager")).rejects.toThrow();
 			status = state === "paid" ? "complete" : "expired";
 			const { raw, header } = event(id, attempt, state === "paid" ? "completed" : "expired");
 			const replay = () => service.reconcile(verifiedSession(raw, header, "whsec_mock")!);
 			expect((await Promise.all([replay(), replay()])).sort()).toEqual([false, true]);
 			expect((await db.find(attempt)).state).toBe(state);
+			if (state === "paid") {
+				const updates = await Promise.allSettled([
+					db.advance(attempt, "new", "manager"),
+					db.advance(attempt, "new", "manager")
+				]);
+				expect(updates.filter((u) => u.status === "fulfilled")).toHaveLength(1);
+				await db.advance(attempt, "packed", "manager");
+				const result = (await db.orders()).find((o) => o.attempt === attempt);
+				expect(result?.fulfillment).toBe("fulfilled");
+				expect(result?.items[0].name).toBe("Club Tee");
+			} else await expect(db.advance(attempt, "new", "manager")).rejects.toThrow();
 			expect((await db.stock()).get(sku)).toBe(state === "paid" ? 0 : 1);
 		}
 	);

@@ -4,6 +4,9 @@ import Page from "./+page.svelte";
 
 const data = {
 	user: null,
+	manager: true,
+	orders: [],
+	reserved: {},
 	shopPrototypeEnabled: true,
 	products: [
 		{
@@ -43,4 +46,19 @@ describe("merchandise prototype interface", () => {
 		expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Club Tee");
 		expect(screen.getByRole("button", { name: "Save product" })).toBeInTheDocument();
 	});
+});
+
+test("hides both staff screens for a storefront visitor", () => {
+	render(Page, { data: { ...data, manager: false, stripeConfigured: true }, form: null });
+	expect(screen.queryByRole("button", { name: "Manage inventory" })).toBeNull();
+	expect(screen.queryByRole("button", { name: "Orders" })).toBeNull();
+});
+test("adds structured option rows and filters to sold-out items", async () => {
+	render(Page, { data, form: null });
+	await fireEvent.click(screen.getByRole("button", { name: "Manage inventory" }));
+	await fireEvent.change(screen.getByLabelText("Stock level"), { target: { value: "Sold out" } });
+	await fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+	await fireEvent.click(screen.getByText("+ Add option"));
+	expect(screen.getByLabelText("Option 3")).toHaveValue("");
+	expect(screen.getAllByLabelText("Available")).toHaveLength(3);
 });
